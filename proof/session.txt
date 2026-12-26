@@ -1,0 +1,72 @@
+Visible game states and speech event sequence, times rounded to seconds.
+0
+5 SmartSpectra · chest motion · calibrating · warming · Breathe normally with your shoulders in view. 0 / 5 HOME Piper Waiting for signal 105.6 MHz · 1 / 1
+5 SmartSpectra · chest motion · lost · warming · Face the camera with your shoulders visible. 0 / 5 HOME Piper Waiting for signal 105.6 MHz · 1 / 1
+5 SmartSpectra · chest motion · calibrating · warming · Breathe normally with your shoulders in view. 0 / 5 HOME Piper Waiting for signal 105.6 MHz · 1 / 1
+16 SmartSpectra · chest motion · ready · fresh 0 / 5 HOME Piper Pause speaking to arm 105.6 MHz · 1 / 1
+17 SmartSpectra · chest motion · ready · fresh 0 / 5 HOME Piper Speech ready 105.6 MHz · 1 / 1 Say “relay” now · 1/9
+Speech event 1
+39 SmartSpectra · chest motion · ready · fresh 0 / 5 HOME Piper Call queued 105.6 MHz · 1 / 1  queued
+Speech event 2
+45 SmartSpectra · chest motion · ready · fresh 0 / 5 HOME Piper Call queued 105.6 MHz · 1 / 1
+45 SmartSpectra · chest motion · ready · fresh 1 / 5 HOME Piper Stand by 116.0 MHz · 1 / 1
+Speech event 3
+49 SmartSpectra · chest motion · ready · fresh 1 / 5 HOME Atlas Speech ready 116.0 MHz · 1 / 1 Say “relay” now · 2/9
+Speech event 4
+52 SmartSpectra · chest motion · ready · fresh 1 / 5 HOME Atlas Call queued 116.0 MHz · 1 / 1  queued
+52 SmartSpectra · chest motion · ready · fresh 1 / 5 HOME Atlas Call queued 116.0 MHz · 1 / 1
+52 SmartSpectra · chest motion · ready · fresh 2 / 5 HOME Atlas Stand by 104.8 MHz · 1 / 1
+Speech event 5
+57 SmartSpectra · chest motion · ready · fresh 2 / 5 HOME Lumi Pause speaking to arm 104.8 MHz · 1 / 2
+57 SmartSpectra · chest motion · ready · fresh 2 / 5 HOME Lumi Speech ready 104.8 MHz · 1 / 2 Say “relay” now · 3/9
+Speech event 6
+59 SmartSpectra · chest motion · ready · fresh 2 / 5 HOME Lumi Call queued 104.8 MHz · 1 / 2  queued
+Speech event 7
+65 SmartSpectra · chest motion · ready · fresh 2 / 5 HOME Lumi Speech ready 104.8 MHz · 1 / 2 Say “relay” now · 3/9
+Speech event 8
+93 SmartSpectra · chest motion · ready · fresh 2 / 5 HOME Lumi Call queued 104.8 MHz · 1 / 2  queued
+96 SmartSpectra · chest motion · ready · fresh 2 / 5 HOME Lumi Call queued 104.8 MHz · 1 / 2
+96 SmartSpectra · chest motion · ready · fresh 2 / 5 HOME Lumi Stand by 115.2 MHz · 2 / 2
+97 SmartSpectra · chest motion · ready · fresh 2 / 5 HOME Lumi Speech ready 115.2 MHz · 2 / 2 Say “relay” now · 4/9
+Speech event 9
+99 SmartSpectra · chest motion · ready · fresh 2 / 5 HOME Lumi Call queued 115.2 MHz · 2 / 2  queued
+Speech event 10
+Speech event 11
+103 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Lumi Stand by 114.4 MHz · 1 / 2
+108 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Sol Speech ready 114.4 MHz · 1 / 2 Say “relay” now · 5/9
+Speech event 12
+117 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Sol Call queued 114.4 MHz · 1 / 2  queued
+Speech event 13
+118 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Sol Call queued 114.4 MHz · 1 / 2
+118 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Sol Stand by 105.8 MHz · 2 / 2
+119 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Sol Speech ready 105.8 MHz · 2 / 2 Say “relay” now · 6/9
+130 SmartSpectra · chest motion · lost · warming · More than one face. Please use the camera alone. 3 / 5 HOME Sol Waiting for signal 105.8 MHz · 2 / 2
+130 SmartSpectra · chest motion · calibrating · warming · Breathe normally with your shoulders in view. 3 / 5 HOME Sol Waiting for signal 105.8 MHz · 2 / 2
+136 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Sol Pause speaking to arm 105.8 MHz · 2 / 2
+137 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Sol Speech ready 105.8 MHz · 2 / 2 Say “relay” now · 6/9
+Speech event 14
+137 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Sol Call queued 105.8 MHz · 2 / 2  queued
+Speech event 15
+143 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Sol Pause speaking to arm 105.8 MHz · 2 / 2
+144 SmartSpectra · chest motion · ready · fresh 3 / 5 HOME Sol Speech ready 105.8 MHz · 2 / 2 Say “relay” now · 6/9
+Speech event 16
+148 SmartSpectra · chest motion · ready · fresh 4 / 5 HOME Sol Stand by 104.0 MHz · 1 / 2
+Speech event 17
+152 SmartSpectra · chest motion · ready · fresh 4 / 5 HOME Nova Speech ready 104.0 MHz · 1 / 3 Say “relay” now · 7/9
+Speech event 18
+153 SmartSpectra · chest motion · ready · fresh 4 / 5 HOME Nova Call queued 104.0 MHz · 1 / 3  queued
+153 SmartSpectra · chest motion · ready · fresh 4 / 5 HOME Nova Stand by 118.2 MHz · 2 / 3
+154 SmartSpectra · chest motion · ready · fresh 4 / 5 HOME Nova Pause speaking to arm 118.2 MHz · 2 / 3
+154 SmartSpectra · chest motion · ready · fresh 4 / 5 HOME Nova Speech ready 118.2 MHz · 2 / 3 Say “relay” now · 8/9
+Speech event 19
+156 SmartSpectra · chest motion · ready · fresh 4 / 5 HOME Nova Stand by 111.1 MHz · 3 / 3
+157 SmartSpectra · chest motion · ready · fresh 4 / 5 HOME Nova Pause speaking to arm 111.1 MHz · 3 / 3
+159 SmartSpectra · chest motion · ready · fresh 4 / 5 HOME Nova Speech ready 111.1 MHz · 3 / 3 Say “relay” now · 9/9
+Speech event 20
+159 SmartSpectra · chest motion · ready · fresh 4 / 5 HOME Nova Call queued 111.1 MHz · 3 / 3  queued
+160 Shift complete · capture stopped 5 / 5 HOME Nova Camera off 9 / 9 links
+SmartSpectra Chest motion · 9 links · 0 missed calls · 137 seconds. Your route is written in the stars. Tracking paused 1 time.
+0 missed · 9 speech triggers · 8 timing assists
+PASS live game, visible speech only, 9 links
+finished true links 9
+{ configured: true, active: false }

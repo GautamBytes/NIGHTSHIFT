@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nightshift • The Last Frequency</title><link rel="stylesheet" href="./style.css"><link rel="icon" href="./icon.svg"></head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<header><button id="home" aria-label="Nightshift home"><svg width="42" height="42" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="23" cy="23" r="15"/><ellipse cx="23" cy="23" rx="24" ry="6" transform="rotate(-36 23 23)"/><circle cx="35" cy="12" r="4" fill="#ff8350" stroke="none"/></svg> ORBITAL RELAY</button>
+<nav><button id="guide">Flight guide</button><button id="sound" aria-pressed="true">Audio on</button><button id="motion" aria-pressed="false">Motion on</button></nav></header>
+<main>
+<section id="landing">
+<div class="over"><i></i> INCOMING DISTRESS SIGNAL &nbsp; / &nbsp; 05</div>
+<h1>NIGHTSHIFT</h1><div class="subtitle">THE LAST FREQUENCY</div>
+<p>Five ships lost in a solar storm. One radio left.<br>Tune with breath or head movement. Transmit to bring them home.</p>
+<div class="buttons"><button class="primary" id="launch">Start shift <span>↗</span></button><button id="practice" class="outline">Manual flight</button></div>
+<button id="quick">Single-switch flight →</button><div class="hint"><button id="testAudio">Check sound</button> &nbsp; / &nbsp; <button id="tour">Quick tour</button><br><span id="source-note">Camera off</span></div>
+</section>
+<section id="game" hidden>
+<div class="strip"><span id="source"></span><span id="saved"></span></div>
+<div id="fleet" aria-label="Rescue progress"></div><article>
+<div class="row"><div><small id="callsign"></small><h2 id="pilot"></h2></div><div class="readout"><strong id="freq"></strong> MHz</div></div>
+<div id="brief"></div><div id="echo" hidden><span></span><span></span><span></span></div><div id="dial"><canvas id="scope" width="1400" height="242"></canvas><input id="receiver" type="range" min="0" max="1000" step="1" value="500" aria-label="Radio tuner"></div>
+<div class="row"><b id="direction"></b><span id="charge"></span></div><div class="transmit"><button id="send" class="primary">Transmit &nbsp; ␣</button><span id="feedback" role="status">Wait for the centered ping</span></div>
+<div class="transcript" id="voice" role="status"></div>
+<div id="signal-panel" hidden><label>Sensor readiness <progress id="readiness" max="1" value="0"></progress></label><span id="arming"></span></div><div class="hint" id="diagnostic"></div>
+</article>
+<div class="buttons" id="controls"><button id="takeover">Switch control</button><button id="level">Guided</button><button id="speed">Sweep 1×</button><button id="manualNow" hidden>Manual tuning</button><button id="pause">Pause</button><button id="repeat">Repeat cue</button><button id="dark">Dark screen</button><button id="assist">Wide lock off</button><button id="exit">End shift</button></div>
+<div class="hint" id="help"></div>
+</section>
+<section hidden id="finish"><div class="over">05 / 05 &nbsp; • &nbsp; ALL SHIPS HOME</div><h2>First light.</h2><p id="reunion">Piper left the porch light on. Nova made it home.</p><p id="summary"></p>
+<canvas id="chart" width="1500" height="800" aria-label="Your five rescued ships connected in a constellation"></canvas>
+<p id="legend">Higher stars mark higher rescue frequencies. The bends between them follow your dial.</p>
+<div class="buttons"><button class="primary" id="export">Save star map ↓</button><button id="replay">Replay route</button><button id="again" class="outline">New shift</button></div><p id="echo-result"></p><div id="debrief"></div></section>
+</main>
+<footer><span>SECTOR &nbsp; 07 &nbsp; / &nbsp; LOW EARTH ORBIT</span><span>POWERED BY SMARTSPECTRA</span></footer>
+<dialog id="modal" aria-labelledby="title"><button id="close" aria-label="Close">×</button><h2 id="title"></h2><div id="content"></div></dialog>
+<script type="module" src="./app.js"></script></body></html>
