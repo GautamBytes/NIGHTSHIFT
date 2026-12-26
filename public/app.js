@@ -14,7 +14,7 @@ const event=(id,fn)=>$(id).onclick=fn
 function show(page){for(const id of ['landing','game','finish'])$(id).hidden=id!==page}
 function voice(line){latest=line;set('voice',line);radio.speak(line)}
 let guidance='',lastHintAt=-Infinity
-let clueAt=Infinity,previousScore=null,lockMark=null,speechArmed=false,queuedUntil=0,movementOnly=false,destination=.5,head=false,gesture=false,seenPulse=0,expert=false,speed=1,mixed=false,flashUntil=0,seed=1,previous=''
+let speechFresh=false,clueAt=Infinity,previousScore=null,lockMark=null,speechArmed=false,queuedUntil=0,movementOnly=false,destination=.5,head=false,gesture=false,seenPulse=0,expert=false,speed=1,mixed=false,flashUntil=0,seed=1,previous=''
 function feedback(text){
  set('feedback',text);flashUntil=performance.now()+1450
 }
@@ -227,8 +227,9 @@ async function poll(id){
  if(!r.ok||s.state==='error'||s.state==='idle')throw Error(s.message||s.error||'Session ended')
  if(state==='ready'&&s.state!=='ready')losses++
  $('readiness').value=s.progress||0
+ speechFresh=s.speechFresh===true
  speechArmed=s.armed===true
- if(s.state!=='ready')queuedUntil=0
+ if(s.state!=='ready'){queuedUntil=0;run.grace=0;run.lastCrossing=null}
  if(s.state==='ready'){
    if(state!=='ready'&&!run.cooldown)intro()
    guidance=''
@@ -276,6 +277,7 @@ function begin(kind,resume=false,same=false,storm=false){
  $('speed').hidden=kind!=='Single switch';set('speed','Sweep 1×');set('takeover','Single switch')
  set('source',kind.toUpperCase()+(wide?(head?' / HEAD STEER':movementOnly?' / CHEST MOTION':' / BREATH'):' / CAMERA OFF'))
  set('help',kind==='Single switch'?'Press Space on the centered ping. The sweep continues automatically.':wide&&head?'Face forward. Slide about 1 cm left or right. Press Space on the centered ping.':wide?'Breathe normally. Transmit on the centered ping. Pause stops capture.':kind==='Simulation'?'Space sends on the centered ping. Synthetic input only.':'Drag the dial or use ← → to tune. R repeats a cue. D dims the screen.')
+ if(wide&&gesture&&!expert)set('help','Speak once on the mint prompt. A queued call waits up to 6 seconds. Repeat only if the prompt returns.')
  set('diagnostic',wide?'Waiting for the first live sample.':'No camera data in use.')
  set('pause','Pause');set('assist',wide?'Wide lock on':'Wide lock off')
  $('send').disabled=false
@@ -455,10 +457,10 @@ function tick(ms){
  set('charge',(expert?'':frequency(run.target)+' MHz · ')+(run.band+1)+' / '+pilot.bands.length)
  const canSpeak=mode==='SmartSpectra'&&gesture&&valid&&speechArmed&&!run.cooldown&&!queuedUntil
  $('feedback').classList.toggle('speak-now',canSpeak&&wide&&!expert)
- if(mode==='SmartSpectra')set('arming',!gesture?'Button transmit':!valid?(state==='calibrating'?'Calibrating':'Waiting for signal'):run.cooldown?'Stand by':queuedUntil?'Call queued':canSpeak?'Speech ready':'Pause speaking to arm')
+ if(mode==='SmartSpectra')set('arming',!gesture?'Button transmit':!valid?(state==='calibrating'?'Calibrating':'Waiting for signal'):run.cooldown?'Stand by':queuedUntil?'Call queued':!speechFresh?'Face the camera':canSpeak?'Speech ready':'Pause speaking to arm')
  if(run.choice&&valid&&!run.cooldown)set('feedback',audible?(dialTarget<.5?'Transmit for Shield':'Transmit for Boost'):'Tune to either band')
- else if(queuedUntil)set('feedback','Queued · waiting for crossing · '+Math.ceil((queuedUntil-ms)/1000)+'s')
- else if(mode==='SmartSpectra'&&valid&&gesture&&!run.cooldown&&wide&&!expert)set('feedback',$('arming').textContent==='Speech ready'?'Say “bring them home” · '+(run.locks+1)+'/9':'Pause speaking to arm')
+ else if(queuedUntil)set('feedback','Call received · waiting for crossing · '+Math.ceil((queuedUntil-ms)/1000)+'s')
+ else if(mode==='SmartSpectra'&&valid&&gesture&&!run.cooldown&&wide&&!expert)set('feedback',$('arming').textContent==='Speech ready'?'Say “bring them home” · '+(run.locks+1)+'/9':speechFresh?'Pause speaking to arm':'Waiting for a clear view of your mouth')
  else if(ms>=flashUntil)set('feedback',!valid?(state==='calibrating'?'Calibrating · '+Math.round($('readiness').value*100)+'%':'Signal paused'):run.cooldown?'Stand by':audible?(puzzle?'Check the code before sending':mode==='SmartSpectra'&&gesture?($('arming').textContent==='Speech ready'?'Say “relay” now':'Pause speaking to arm'):'Send now'):mode==='SmartSpectra'&&gesture?'Say “relay” on the centered ping':'Press Space on the centered ping')
  $('send').classList.toggle('ready',valid&&audible&&!run.cooldown)
  paint();scene({tune,progress:run.ship/5})
@@ -469,11 +471,11 @@ const hosted=location.pathname.startsWith('/NIGHTSHIFT/')||location.hostname!=='
 function walkthrough(){
  dialog('Bring Piper home',`
  <small>01 / Try the radio · camera off</small>
- <p>One switch is enough. Listen for the bright center ping, then press Space or tap Transmit. Rescue Piper to hear who’s missing.</p>
+ <p>Try the three sounds below. Press Space or tap Transmit on the bright center ping to rescue Piper. He’ll tell you who’s missing.</p>
  <div id="tour-cues"></div>
  <button id="tour-play" class="primary">Rescue Piper with one switch</button>
  <small>02 / See the live test</small>
- <p>SmartSpectra runs on the local computer. The camera reads chest movement to tune and visible speech to call. No microphone. The browser edition never asks for a key.</p>
+ <p>SmartSpectra runs on the local computer. The camera reads chest movement to tune and visible speech to call. No microphone. The browser edition never asks for a key. For a harder flight, choose Storm Run on the home screen.</p>
  <p><a href="https://gautambytes.github.io/NIGHTSHIFT/film.html">Watch 90 seconds ↗</a> · <a href="https://github.com/GautamBytes/NIGHTSHIFT#live-setup">Run the SDK ↗</a></p>`)
  soundCheck($('tour-cues'),radio,soundState)
  event('tour-play',()=>begin('Single switch'))
@@ -485,6 +487,7 @@ if(hosted){
  set('quick','Watch the 90-second demo →')
  event('quick',()=>location.assign('./film.html'))
  set('source-note','Browser edition · camera off')
+ $('landing').querySelector('p').innerHTML='Five pilots lost in a solar storm. One radio left.<br>Press Space on the bright ping, or tune by hand.'
 }
 if(location.hash==='#tour')walkthrough()
 if(location.hash==='#storm')startStorm()

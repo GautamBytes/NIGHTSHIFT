@@ -311,3 +311,25 @@ test('Storm steering can settle on a midpoint 0.8 MHz above center',async()=>{
  assert.ok(Math.abs(sensor.status().value-.54)<.002)
  await sensor.stop()
 })
+
+test('speech readiness expires independently while fresh movement continues',async()=>{
+ const {sensor,sessions,feed,advance}=fixture()
+ await sensor.start(true)
+ feed()
+ function talk(n,detected=false){
+  sessions[0].events.metrics(Metrics.encode({face:{talking:[{timestamp:n*100000,stable:true,detected}]}}).finish())
+ }
+ for(let i=81;i<=88;i++){feed(1);talk(i)}
+ assert.equal(sensor.status().armed,true)
+ feed(7)
+ assert.equal(sensor.status().state,'ready')
+ assert.equal(sensor.status().armed,false)
+ assert.equal(sensor.status().speechFresh,false)
+ for(let i=96;i<=98;i++){feed(1);talk(i,true)}
+ assert.equal(sensor.status().pulse,0)
+ for(let i=99;i<=105;i++){feed(1);talk(i)}
+ assert(sensor.status().armed)
+ advance(600);await tick()
+ assert.equal(sensor.status().armed,false)
+ await sensor.stop()
+})

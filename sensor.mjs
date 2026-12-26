@@ -180,7 +180,7 @@ export function createSensor({apiKey=process.env.PRESAGE_API_KEY, load=importSDK
         logLevel:m.SmartSpectraLogLevel.kNone,
         requestedMetrics:[...(head?[m.MetricType.FACE_LANDMARKS]:[m.MetricType.CHEST_BREATHING,m.MetricType.BREATHING_RATE]),...(gesture?[m.MetricType.TALKING]:[])]
       })
-      let speechFrames=0,candidate=null,onsetValue=null,pulseTime=-Infinity,validation=0, pulse=0, voiceStamp=-1, armed=false, quietStart=null, onset=null
+      let voiceAt=-Infinity,speechFrames=0,candidate=null,onsetValue=null,pulseTime=-Infinity,validation=0, pulse=0, voiceStamp=-1, armed=false, quietStart=null, onset=null
       // Posture is advisory for the dial. Strict Breath still requires a stable rate.
       // The landmark packet must still pass its own stability and freshness checks.
       const angleWarning=()=>validation===m.ValidationCode.kFaceNotForward
@@ -195,8 +195,10 @@ export function createSensor({apiKey=process.env.PRESAGE_API_KEY, load=importSDK
           return
         }
         const currentReading=session.tuning.read(time)
+        const speechFresh=gesture&&time-voiceAt<=500&&Math.abs(session.tuning.timestamp-voiceStamp)<=500
+        if(!speechFresh){armed=false;quietStart=onset=null}
         if(currentReading.state!=='ready'){armed=false;quietStart=onset=onsetValue=null}
-        snapshot={...currentReading,angleWarning:angleWarning(),pulse,armed,gesture, onsetValue:time-pulseTime<500?onsetValue:null}
+        snapshot={...currentReading,speechFresh,angleWarning:angleWarning(),pulse,armed,gesture, onsetValue:time-pulseTime<500?onsetValue:null}
       }
       sdk.on('validationStatus',code=>{
         if (!active()) return
@@ -228,6 +230,7 @@ export function createSensor({apiKey=process.env.PRESAGE_API_KEY, load=importSDK
               armed=false;quietStart=onset=null
             }
             voiceStamp=t
+            voiceAt=sample.stable?now():-Infinity
             if(!sample.stable||snapshot.state!=='ready')continue
             if(!sample.detected){
               onset=null;quietStart??=t
