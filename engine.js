@@ -7,6 +7,12 @@ export const fleet=[
 ]
 export const frequency=x=>(100+20*x).toFixed(1)
 export const clamp=x=>Math.max(0,Math.min(1,x))
+const skies={
+ clear:{id:'clear',name:'Clear',hint:'Normal signals'},
+ echo:{id:'echo',name:'Ion echo',hint:'Ignore the extra center ping'},
+ pulse:{id:'pulse',name:'Solar pulse',hint:'Bands breathe in and out'},
+ frost:{id:'frost',name:'Ice fog',hint:'Bands are 20% narrower'}
+}
 export function mission(seed=1,replay=null,storm=false){
  if(storm)seed=Math.imul(seed^(seed>>>16),0x9e3779b1)>>>0
  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -20,8 +26,11 @@ export function mission(seed=1,replay=null,storm=false){
    if(random()>.5){route[0][0]=1-route[0][0];route[1][0]=1-route[1][0]}
    route[3]=[relay[Math.floor(code/2)],relay.filter(x=>x!==relay[Math.floor(code/2)])[code%2]]
  }
+ const forecast=random()>.5?[skies.clear,skies.echo,skies.frost,skies.pulse,skies.clear]:[skies.clear,skies.frost,skies.echo,skies.pulse,skies.frost]
+ let misses=0,precise=true
  const awards=[]
- const m={storm,path:'',boost:false,shield:false,streak:0,perfect:0,reverse,ship:0,band:0,time:0,trail:[],rescues:[],cooldown:0,done:false,errors:0,lastCrossing:null,locks:0,grace:0,route,
+ const m={storm,forecast,path:'',boost:false,shield:false,streak:0,perfect:0,reverse,ship:0,band:0,time:0,trail:[],rescues:[],cooldown:0,done:false,errors:0,lastCrossing:null,locks:0,grace:0,route,
+ get weather(){return storm?forecast[m.ship]||skies.clear:skies.clear},
  get choice(){return storm&&m.ship===2&&m.band===0},
  get points(){return awards.reduce((sum,a)=>sum+a.points,0)+m.atRisk},
  get atRisk(){return m.boost?awards.slice(2).filter(a=>a.perfect).length*50:0},
@@ -31,8 +40,8 @@ export function mission(seed=1,replay=null,storm=false){
    return route[this.ship]?.[index]??.5
  },
  get candidates(){
-   if(m.ship===1)return [1-m.target,m.target]
-   if(m.ship===2)return route[2]
+   if(m.ship===1)return m.weather===skies.echo?[1-m.target,.5,m.target]:[1-m.target,m.target]
+   if(m.ship===2)return m.weather===skies.echo?[...route[2],.5]:route[2]
    if(m.ship===3)return storm?relay:route[3]
    if(m.ship===4)return route[4]
    return [m.target]
@@ -56,10 +65,13 @@ export function mission(seed=1,replay=null,storm=false){
  ][m.ship]
  },
  width(wide=false){
+  const weather=m.weather
+  const scale=weather===skies.frost?.8:weather===skies.pulse?.84+.16*Math.cos(m.time*1.6):1
   const max=wide?.143:.085
-  if(m.ship<2)return Math.min(max,Math.abs(.5-m.target)-.11)
-  if(storm&&m.ship===2)return Math.min(max,Math.abs(.5-m.target)-.01)
-  return m.ship===4?Math.min(max,Math.abs(route[4][1]-route[4][0])*.235):max
+  if(weather===skies.echo)return Math.min(max,(Math.abs(m.target-.5)-.01)/2)
+  if(m.ship<2)return scale*Math.min(max,Math.abs(.5-m.target)-.11)
+  if(storm&&m.ship===2)return scale*Math.min(max,Math.abs(.5-m.target)-.01)
+  return scale*(m.ship===4?Math.min(max,Math.abs(route[4][1]-route[4][0])*.235):max)
  },
  inside(value,wide=false){return Math.abs(value-m.target)<=m.width(wide)},
  step(value,dt,{valid=true,wide=false}={}){
@@ -79,20 +91,23 @@ export function mission(seed=1,replay=null,storm=false){
   if(m.done||!valid||!Number.isFinite(value)||m.cooldown>0)return 'blocked'
   if(m.choice&&Math.abs(value-route[2][1])<=m.width(wide))route[2].reverse()
   if(!m.inside(value,wide)&&!(assisted&&m.grace>0)){
-   m.errors++
+   m.errors++;misses++
    if(m.shield){m.shield=false;return 'shield'}
    m.boost=false
    m.streak=0
    if(m.ship===3&&m.band){
     if(storm&&awards.pop().perfect)m.perfect--
+    precise=true
     m.locks-=m.band;m.band=0
    }
    return 'miss'
   }
   const locked=m.inside(value,wide)?value:m.lastCrossing
+  const lastPrecise=Math.abs(locked-m.target)<=.02501
+  precise=precise&&lastPrecise
   if(storm){
    if(m.choice){m.path=m.target<.5?'shield':'boost';m.shield=m.path==='shield';m.boost=!m.shield}
-   const perfect=Math.abs(locked-m.target)<=.02501
+   const perfect=lastPrecise
    if(perfect)m.perfect++
    m.streak++
    const points=100+Math.min(m.streak-1,5)*10+(perfect?50:0)
@@ -104,7 +119,8 @@ export function mission(seed=1,replay=null,storm=false){
   }
   m.grace=0;m.lastCrossing=null;m.locks++;m.band++
   if(m.band<route[m.ship].length){m.cooldown=.85;return 'relay'}
-  m.rescues.push({locked,at:m.time,point:Math.max(0,m.trail.length-1)})
+  m.rescues.push({locked,misses,precise,lastPrecise,at:m.time,point:Math.max(0,m.trail.length-1)})
+  misses=0;precise=true
   m.band=0;m.ship++;m.cooldown=4.6
   if(m.ship===fleet.length){m.done=true;return 'home'}
   return 'saved'

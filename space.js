@@ -55,9 +55,9 @@ function background(width,height) {
         const n=billow(f,h)
         const dust= Math.pow(clamp(n*1.67-.35),3)*Math.exp(-Math.abs((x/width-.72)*.58+y/height-.38+n*.26-.125)*5)
         const halo=Math.exp(-d*9)*(0.38+light)
-        r=4+dust*28+halo*11
-        g=9+dust*69+halo*71
-        b=23+dust*115+halo*128
+        r=20+dust*110+halo*67
+        g=13+dust*33+halo*23
+        b=62+dust*135+halo*146
       } else {
         // Compress the cloud texture as the surface turns away from the viewer.
         const v=Math.sqrt(-d)*11
@@ -67,9 +67,9 @@ function background(width,height) {
         const city=n<.47 && random()>.92 && noise(f*9,v*9)>.67
         const rim=Math.exp(d*23)
         const haze=Math.exp(d*7)*(0.25+light)
-        r=3+rim*14+cloud*haze*116
-        g=11+rim*72+(cloud*123+22)*haze
-        b=26+rim*96+(cloud*121+28)*haze
+        r=22+rim*64+cloud*haze*116
+        g=15+rim*46+(cloud*123+22)*haze
+        b=64+rim*111+(cloud*121+28)*haze
         if(city) {r+=132;g+=76;b+=19}
       }
       const air=Math.exp(-Math.abs(d)*264)*(.58+light)
@@ -286,7 +286,7 @@ export function initSpace(canvas) {
     c.save()
     c.translate(w*((small?.68:.74)+shift*.10)+Math.sin(time*.19)*9,h*((small?.245:.35)-shift*.15)+Math.cos(time*.53)*7)
     c.scale(size*(1-.59*shift),size*(1-.59*shift))
-    craft(c,time,state.tune)
+    if(state.playing&&w>1120)craft(c,time,state.tune)
     c.restore()
     const formationY=Math.max(95,h*.126)
     for(let i=0;i<crew;i++){

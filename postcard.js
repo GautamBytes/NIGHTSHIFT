@@ -23,7 +23,7 @@ export function map(canvas,run,mode){
  c.save()
  c.scale(canvas.width/1500,canvas.height/800)
  const g=c.createLinearGradient(0,0,0,800)
- for(const [v,k] of [[0,'#030c1f'],[.45,'#082340'],[.71,'#284665'],[.84,'#db8766'],[1,'#332649']])g.addColorStop(v,k)
+ for(const [v,k] of [[0,'#160f3e'],[.45,'#312164'],[.71,'#8a4585'],[.84,'#ff8467'],[1,'#332649']])g.addColorStop(v,k)
  c.fillStyle=g;c.fillRect(0,0,1500,800)
  c.globalCompositeOperation='screen'
  for(let j=0;j<160;j++){
@@ -75,19 +75,19 @@ export function map(canvas,run,mode){
  for(const [idx,{x,y,at,locked}] of points.entries()){
   const dir=locked>.5?-1:1
   aura(c,x,y,56,'#ffc56a')
-  c.fillStyle='#101f38';c.beginPath();c.arc(x,y,26,0,tau);c.fill()
+  c.fillStyle='#160c39';c.beginPath();c.arc(x,y,26,0,tau);c.fill()
   c.strokeStyle='#ffb36f';c.lineWidth=2;c.stroke()
   star(c,x,y,23,cream)
-  c.fillStyle=cream;c.font='37px Space';c.fillText(fleet[idx].name,x,y+dir*66+10)
+  c.fillStyle=cream;c.font='39px Orbit';c.fillText(fleet[idx].name,x,y+dir*66+10)
   c.font='23px monospace';c.fillStyle=ice;c.fillText(frequency(locked)+' MHz',x,y+dir*102+7)
  }
  c.beginPath()
  for(let x=0;x<=1500;x+=3)c.lineTo(x,rim(x))
  c.lineTo(1500,800);c.lineTo(0,800);c.closePath()
  c.shadowBlur=20;c.shadowColor='#7fefff';c.strokeStyle='#b3fffd';c.lineWidth=5;c.stroke()
- c.shadowBlur=0;c.fillStyle='#061426';c.fill()
- c.textAlign='left';c.fillStyle=cream;c.font='72px Display';c.fillText('NIGHTSHIFT',64,106)
- c.font='26px monospace';c.fillStyle=ice;c.fillText('THE LAST FREQUENCY',418,103)
+ c.shadowBlur=0;c.fillStyle='#150e34';c.fill()
+ c.textAlign='left';c.fillStyle=cream;c.font='62px Orbit';c.fillText('NIGHTSHIFT',64,106,385)
+ c.font='26px monospace';c.fillStyle=ice;c.fillText('THE LAST FREQUENCY',480,103)
  c.textAlign='right';c.fillStyle=cream;c.fillText('RELAY  /  '+id,1436,103)
  c.fillStyle=ice;c.font='26px monospace';c.fillText(Math.round(run.time)+' SEC   /   '+mode.toUpperCase(),1435,745,700)
  c.textAlign='left';c.fillStyle=cream;c.font='36px Space';c.fillText('Your signal drew this sky.',64,746)
