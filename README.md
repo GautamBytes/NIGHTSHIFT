@@ -35,7 +35,7 @@ The live path is sensor.mjs → loopback server → public/app.js → public/eng
 
 ## What still needs field testing
 
-Head steer and Chest motion have each completed a real Mac camera shift. Chest motion completed nine assisted or direct speech transmissions. Strict Breath still needs a complete five-ship trial. Test recognition reliability, timing, lighting and accessibility across more devices and players. The automated tests do not establish physical camera behavior, real-world accessibility or end-user safety. No diagnosis or treatment is offered. One-way camera-free play remains available.
+Head steer and Chest motion have each completed a real Mac camera shift. Chest motion completed nine assisted or direct speech transmissions. Strict Breath still needs a complete five-ship trial. Test recognition reliability, timing, lighting and accessibility across more devices and players. The automated tests do not establish physical camera behavior, real-world accessibility or end-user safety. No diagnosis or treatment is offered. Camera-free play remains available.
 
 Typography uses Anton and Space Grotesk from Fontsource. See docs for font licenses. Install third-party dependencies via the lockfile. Do not distribute dependencies, environment files, user recordings or credentials with the source.
 
@@ -45,7 +45,7 @@ Before playing, try Check sound to identify the three radio cues. Enable mono if
 
 ## Local live verification
 
-With the game server running, run `node tests/live.mjs --head` for Head steer or `node tests/live.mjs` for Breath in this directory. Within three minutes, choose Check framing locally, center your face and upper chest, confirm included credits and start the camera. The test uses live input for up to three minutes and clicks Transmit automatically unless you specify `--speech`. Run `node tests/live.mjs --speech` to require all nine transmissions from visual speech. Add `--movement` for Chest motion. Leave speech off. The result describes the sensor and game path only. It does not measure human reaction time. A successful test requires the ready state, nine links, a SmartSpectra-only finish and session shutdown. Run `node tests/framing.mjs` separately to test preview cleanup with a synthetic camera.
+With the game server running, run `node tests/live.mjs --head` for Head steer or `node tests/live.mjs` for Breath in this directory. Within three minutes, choose Check framing locally, center your face and upper chest, confirm included credits and start the camera. The test uses live input for up to three minutes and clicks Transmit automatically unless you specify `--speech`. Run `node tests/live.mjs --speech` to require all nine transmissions from visual speech. Add `--movement` for Chest motion. Leave speech off only for the automatic button test. The result describes the sensor and game path only. It does not measure human reaction time. A successful test requires the ready state, nine links, a SmartSpectra-only finish and session shutdown. Run `node tests/framing.mjs` separately to test preview cleanup with a synthetic camera.
 
 
 ## Follow the signal
