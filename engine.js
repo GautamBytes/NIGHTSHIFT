@@ -7,23 +7,46 @@ export const fleet=[
 ]
 export const frequency=x=>(100+20*x).toFixed(1)
 export const clamp=x=>Math.max(0,Math.min(1,x))
-export function mission(seed=1,replay=null){
+export function mission(seed=1,replay=null,storm=false){
+ if(storm)seed=Math.imul(seed^(seed>>>16),0x9e3779b1)>>>0
  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  const low=()=>.19+Math.round(random()*13)/100
  const mirror=low(),echo=random()>.5
  const route=[[low()],[1-low()],[mirror,1-mirror],echo?[.72,.29]:[.29,.72],replay?[...replay]:[.22,.79,.5]]
- const m={ship:0,band:0,time:0,trail:[],rescues:[],cooldown:0,done:false,errors:0,lastCrossing:null,locks:0,grace:0,route,
- get target(){return route[this.ship]?.[this.band]??.5},
+ const relay=[.2,.5,.8]
+ const code=Math.floor(random()*6)
+ const reverse=random()>.5
+ if(storm){
+   if(random()>.5){route[0][0]=1-route[0][0];route[1][0]=1-route[1][0]}
+   route[3]=[relay[Math.floor(code/2)],relay.filter(x=>x!==relay[Math.floor(code/2)])[code%2]]
+ }
+ const awards=[]
+ const m={storm,path:'',boost:false,shield:false,streak:0,perfect:0,reverse,ship:0,band:0,time:0,trail:[],rescues:[],cooldown:0,done:false,errors:0,lastCrossing:null,locks:0,grace:0,route,
+ get choice(){return storm&&m.ship===2&&m.band===0},
+ get points(){return awards.reduce((sum,a)=>sum+a.points,0)+m.atRisk},
+ get atRisk(){return m.boost?awards.slice(2).filter(a=>a.perfect).length*50:0},
+ get lastAward(){return awards.at(-1)},
+ get target(){
+   const index=storm&&reverse&&m.ship===4&&m.band<2?1-m.band:m.band
+   return route[this.ship]?.[index]??.5
+ },
  get candidates(){
    if(m.ship===1)return [1-m.target,m.target]
    if(m.ship===2)return route[2]
-   if(m.ship===3)return route[3]
+   if(m.ship===3)return storm?relay:route[3]
    if(m.ship===4)return route[4]
    return [m.target]
  },
  get pattern(){return route[this.ship]?.map(v=>v<.4?'low':v>.6?'high':'center')??[]},
  get instruction(){
  const seq=m.pattern
+ if(storm){
+   if(m.ship===1)return 'Atlas is on the opposite side from Piper. Avoid the echo.'
+   if(m.choice)return 'Low shields one miss. High doubles precision bonuses until a miss costs all the extra points.'
+   if(m.ship===2)return 'Now reflect your first signal across 110 MHz.'
+   if(m.ship===3)return m.band?'Finish Sol’s code from memory. Repeat cue for a hint.':'Remember Sol’s code. '+seq.join(' then ')+'.'
+   if(m.ship===4&&m.band<2)return 'Echo '+((m.band===0)!==reverse?'Piper':'Atlas')+'’s saved signal.'
+ }
  return [
  'Find the beacon. Transmit when the tone centers.',
  'Ignore the low decoy. Choose the higher carrier.',
@@ -34,9 +57,9 @@ export function mission(seed=1,replay=null){
  },
  width(wide=false){
   const max=wide?.143:.085
-  if(m.ship===0)return Math.min(max,.39-m.target)
-  if(m.ship===1)return Math.min(max,m.target-.61)
-  return m.ship===4?Math.min(max,(route[4][1]-route[4][0])*.235):max
+  if(m.ship<2)return Math.min(max,Math.abs(.5-m.target)-.11)
+  if(storm&&m.ship===2)return Math.min(max,Math.abs(.5-m.target)-.01)
+  return m.ship===4?Math.min(max,Math.abs(route[4][1]-route[4][0])*.235):max
  },
  inside(value,wide=false){return Math.abs(value-m.target)<=m.width(wide)},
  step(value,dt,{valid=true,wide=false}={}){
@@ -54,12 +77,27 @@ export function mission(seed=1,replay=null){
  },
  send(value,{valid=true,wide=false,assisted=false}={}){
   if(m.done||!valid||!Number.isFinite(value)||m.cooldown>0)return 'blocked'
+  if(m.choice&&Math.abs(value-route[2][1])<=m.width(wide))route[2].reverse()
   if(!m.inside(value,wide)&&!(assisted&&m.grace>0)){
    m.errors++
-   if(m.ship===3){m.locks-=m.band;m.band=0}
+   if(m.shield){m.shield=false;return 'shield'}
+   m.boost=false
+   m.streak=0
+   if(m.ship===3&&m.band){
+    if(storm&&awards.pop().perfect)m.perfect--
+    m.locks-=m.band;m.band=0
+   }
    return 'miss'
   }
   const locked=m.inside(value,wide)?value:m.lastCrossing
+  if(storm){
+   if(m.choice){m.path=m.target<.5?'shield':'boost';m.shield=m.path==='shield';m.boost=!m.shield}
+   const perfect=Math.abs(locked-m.target)<=.02501
+   if(perfect)m.perfect++
+   m.streak++
+   const points=100+Math.min(m.streak-1,5)*10+(perfect?50:0)
+   awards.push({points,perfect,target:m.target})
+  }
   if(!replay&&m.ship<2){
    route[4][m.ship]=locked
    route[4][2]=(route[4][0]+route[4][1])/2

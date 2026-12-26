@@ -14,17 +14,25 @@ const event=(id,fn)=>$(id).onclick=fn
 function show(page){for(const id of ['landing','game','finish'])$(id).hidden=id!==page}
 function voice(line){latest=line;set('voice',line);radio.speak(line)}
 let guidance='',lastHintAt=-Infinity
-let lockMark=null,speechArmed=false,queuedUntil=0,movementOnly=false,destination=.5,head=false,gesture=false,seenPulse=0,expert=false,speed=1,mixed=false,flashUntil=0,seed=1,previous=''
+let clueAt=Infinity,previousScore=null,lockMark=null,speechArmed=false,queuedUntil=0,movementOnly=false,destination=.5,head=false,gesture=false,seenPulse=0,expert=false,speed=1,mixed=false,flashUntil=0,seed=1,previous=''
 function feedback(text){
  set('feedback',text);flashUntil=performance.now()+1450
 }
+function clue(){
+ return run.storm&&run.ship===3&&run.band?'Second note: '+run.pattern[1]+'.':run.instruction
+}
 function intro(){
  const band=fleet[run.ship]
+ if(run.storm&&run.ship===3&&run.band){
+   clueAt=run.time+8
+   voice('One note left. Wait for a hint, or press R.')
+   return
+ }
  if(mode==='SmartSpectra'&&gesture&&wide&&!expert){
    voice(band.name+'. Say bring them home once, then pause.')
    return
  }
- voice(band.name+'. '+run.instruction+(expert&&run.ship!==4?'':' Find '+frequency(run.target)+' megahertz.'))
+ voice(band.name+'. '+run.instruction+(expert&&(run.ship!==4||run.storm)&&run.ship>0?'':' Find '+frequency(run.target)+' megahertz.'))
 }
 function paint(){
  const w=canvas.width,h=canvas.height,band=run.width(wide)
@@ -45,7 +53,14 @@ function paint(){
  }
  if(expert&&run.ship>0){
   ctx.fillStyle='#85eee52b'
-  for(const tone of run.candidates)ctx.fillRect((tone-band)*w,0,2*band*w,h)
+  for(const tone of run.candidates){
+    ctx.fillStyle=run.choice&&tone>.5?'#ff925645':'#85eee52b'
+    ctx.fillRect((tone-band)*w,0,2*band*w,h)
+    if(run.storm){
+      ctx.fillStyle=run.choice&&tone>.5?'#ffad6885':'#85eee565'
+      ctx.fillRect((tone-.025)*w,0,.05*w,h)
+    }
+  }
  }
  ctx.beginPath()
  const trail=run.trail.slice(-120)
@@ -99,7 +114,7 @@ function home(){
  log=[];$('debrief').replaceChildren();$('chart').getContext('2d').clearRect(0,0,1500,800);run=null;show('landing');scene({playing:false,won:false,progress:0,tune:.5})
 }
 event('home',home);event('exit',home);event('again',home)
-async function live(resuming=false){
+async function live(resuming=false,storm=false){
  $('content').replaceChildren();const info=await (await fetch('/health')).json()
  dialog('Before the camera starts',`<p>SmartSpectra reads chest movement and breathing rate in Breath mode, or facial landmarks in Head steer. No microphone. Optional speaking detection uses visible mouth movement. Keep only consenting people in frame. Sit comfortably with your face and shoulders lit. Breathe normally.</p>
  <p>The game saves no video or raw trace. The tuner path stays in memory and shapes your optional postcard. Presage authenticates and measures usage online. Optional telemetry is off. <a href="https://presagetech.com/docs/smartspectra-sdk/telemetry-and-privacy" target="_blank" rel="noreferrer">SDK privacy ↗</a></p>
@@ -141,7 +156,7 @@ async function live(resuming=false){
  window.addEventListener('focus',checkKey)
  modal.addEventListener('close',()=>window.removeEventListener('focus',checkKey),{once:true})
  await checkKey()
- event('manual',()=>begin('Manual',resuming))
+ event('manual',()=>begin('Manual',resuming,false,storm))
  event('start',async()=>{
  stopPreview()
  const generation=activity
@@ -151,15 +166,57 @@ async function live(resuming=false){
  movementOnly=$('movement').checked
  head=$('head').checked
  gesture=$('gesture').checked;seenPulse=0
- const result=await post('/start',{consent:true,free:true,gesture,head,movementOnly})
+ const result=await post('/start',{consent:true,free:true,gesture,head,movementOnly,storm:resuming?run.storm:storm})
  if(document.hidden||!modal.open||generation!==activity){await post('/stop',{session:result.session});return}
  if(resuming&&(previousHead!==head||previousMotion!==movementOnly))mixed=true
- session=result.session;begin('SmartSpectra',resuming);poll(session)
+ session=result.session;begin('SmartSpectra',resuming,false,storm);poll(session)
  }catch(e){if($('error')){set('error',e.message);$('start').disabled=false;$('consent').disabled=false}}
  })
 }
 event('launch',()=>{radio.start();live()})
 event('practice',()=>begin('Manual'))
+function startStorm(){
+ dialog('Storm run',`<small>9 links · 2 routes · no timer</small>
+ <p>Tune to a band and transmit. The bright center strip earns 50 bonus points within 0.5 MHz of the signal. Chain clean hits for up to 50 extra points each.</p>
+ <p>After Piper, every band pings. Follow the pilot’s clue. Lumi offers one shield or double precision. Miss after picking Boost and you lose its extra points. Remember Sol’s two notes. Wait eight seconds for a hint or press R.</p>
+ <button class="primary" id="storm-manual">Fly with the dial</button>
+ <button id="storm-switch">Use one switch</button>
+ ${hosted?'':'<button id="storm-live">Set up camera</button>'}
+ <p id="record"></p><small>Replay repeats the puzzle. New storm shuffles it.</small>`)
+ set('record','Personal best on this device · '+best())
+ event('storm-manual',()=>begin('Manual',false,false,true))
+ event('storm-switch',()=>begin('Single switch',false,false,true))
+ if(!hosted)event('storm-live',()=>{modal.close();live(false,true)})
+}
+event('storm',startStorm)
+event('remix',startStorm)
+function best(points=0){
+ try{
+   const key='nightshift.storm.best.v2'
+   const high=Number(localStorage.getItem(key))||0
+   if(points>high)localStorage.setItem(key,String(points))
+   return Math.max(high,points)
+ }catch{return points}
+}
+function scoreboard(){
+ const note=run.streak>=6?'MAX CHAIN':run.streak+' clean'
+ set('points',run.points+' pts')
+ set('streak',note)
+ set('path',run.shield?'Shield ready':run.path==='shield'?'Shield spent':run.boost?'Boost · '+run.atRisk+' at risk':run.path==='boost'?'Boost lost':'Storm run')
+ for(const [i,dot] of [...$('chain').children].entries())dot.className=i<run.locks?'linked':i===run.locks?'next':''
+}
+function award(line){
+ set('award',line)
+ if(reduced){
+   $('award').style.opacity='1'
+   clearTimeout(award.timer)
+   award.timer=setTimeout(()=>{$('award').style.opacity='0'},1100)
+   return
+ }
+ $('award').style.opacity=''
+ $('award').animate([{transform:'translate(-50%,8px)',opacity:0},{transform:'translate(-50%,-4px)',opacity:1,offset:.15},{transform:'translate(-50%,-8px)',opacity:1,offset:.78},{transform:'translate(-50%,-16px)',opacity:0}],{duration:1100})
+
+}
 async function poll(id){
  if(session!==id)return
  try{
@@ -199,14 +256,22 @@ async function poll(id){
  pollTimer=setTimeout(()=>poll(id),75)
  }catch(e){if(session===id){pause();voice(e.message+' Camera stopped. Resume or use manual tuning.');set('diagnostic','Capture stopped')}}
 }
-function begin(kind,resume=false,same=false){
+function begin(kind,resume=false,same=false,storm=false){
  lockMark=null;modal.close();radio.start();$('controls').hidden=false;previous=''
  if(kind!=='SmartSpectra')disconnect()
- if(!resume||!run){log=[];losses=0;mixed=false;expert=false;speed=1;if(!same)seed=crypto.getRandomValues(new Uint32Array(1))[0];run=mission(seed,same?run.route[4]:null);tune=.5}else if(mode!==kind){mixed=true;run.grace=0}
+ if(!resume||!run){previousScore=same&&storm?run.points:null;clueAt=Infinity;log=[];losses=0;mixed=false;expert=storm;speed=1;if(!same)seed=crypto.getRandomValues(new Uint32Array(1))[0];run=mission(seed,same&&!storm?run.route[4]:null,storm);tune=.5}else if(mode!==kind){mixed=true;run.grace=0}
  document.body.classList.remove('black');set('dark','Dark screen');mode=kind;playing=true;paused=false;scan=0;wide=kind==='SmartSpectra';state=wide?'starting':'ready'
  guidance='';lastHintAt=-Infinity
  $('signal-panel').hidden=kind!=='SmartSpectra';$('readiness').value=0;set('arming','Waiting')
  $('takeover').hidden=kind==='Single switch'
+ $('score').hidden=!run.storm;$('fork').hidden=true
+ $('level').hidden=run.storm
+ set('award','')
+ if(run.storm){
+  set('route','Flight '+seed.toString(36).toUpperCase())
+  $('chain').innerHTML='<i></i>'.repeat(9)
+  scoreboard()
+ }
  flashUntil=0;set('level',expert?'Challenge':'Guided')
  $('speed').hidden=kind!=='Single switch';set('speed','Sweep 1×');set('takeover','Single switch')
  set('source',kind.toUpperCase()+(wide?(head?' / HEAD STEER':movementOnly?' / CHEST MOTION':' / BREATH'):' / CAMERA OFF'))
@@ -228,9 +293,9 @@ function pause(){
 }
 event('takeover',()=>begin('Single switch',true))
 event('manualNow',()=>begin('Manual',true))
-event('pause',pause);event('repeat',()=>radio.speak(latest))
+event('pause',pause);event('repeat',()=>voice(run.storm&&!run.cooldown?clue():latest))
 event('quick',()=>begin('Single switch'))
-event('replay',()=>begin(mode==='SmartSpectra'?'Manual':mode,false,true))
+event('replay',()=>begin(mode==='SmartSpectra'?'Manual':mode,false,true,run.storm))
 event('speed',()=>{speed=speed===1?.6:speed===.6?1.3:1;set('speed','Sweep '+speed+'×')})
 event('level',()=>{expert=!expert;set('level',expert?'Challenge':'Guided');if(!paused)intro()})
 event('send',()=>transmit())
@@ -254,7 +319,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&!paused){e.preventDefault();transmit()}
  if(e.code==='KeyP')pause()
  if(e.code==='KeyS'&&!paused&&mode!=='Single switch'){const wasDark=document.body.classList.contains('black');begin('Single switch',true);if(wasDark)dark()}
- if(e.code==='KeyR')radio.speak(latest)
+ if(e.code==='KeyR')voice(run.storm&&!run.cooldown?clue():latest)
  if(e.code==='KeyD')dark()
 })
 window.addEventListener('pagehide',disconnect)
@@ -264,13 +329,30 @@ function fresh(){return state==='ready'&&(mode!=='SmartSpectra'||performance.now
 function transmit(value=tune,input=mode,queued=false){
  if(!playing||paused||!fresh()||run.cooldown||modal.open)return
  queuedUntil=0
+ const choosing=run.choice
  const entry={at:run.time,ship:run.ship,carrier:run.target,value,input,assist:queued||!run.inside(value,wide)}
  const locked=run.inside(value,wide)?value:run.lastCrossing
+ const boosted=run.boost,pointsBefore=run.points
  const result=run.send(value,{valid:fresh(),wide,assisted:mode!=='Manual'&&!expert})
  if(result==='blocked')return
+ if(run.storm){
+  clueAt=Infinity
+  scoreboard()
+  if(result==='shield'){feedback('Shield caught the miss. Keep going.');radio.ping(380);award('SHIELD USED')}
+  else if(result!=='miss'){
+   const a=run.lastAward
+   if(choosing){entry.carrier=a.target;entry.assist=false}
+   award((choosing?run.path.toUpperCase():a.perfect?'PERFECT':'LINK')+'  +'+(run.points-pointsBefore))
+  }
+ }
  log.push({...entry,result})
+ if(result==='shield')return
  if(result==='miss'){
   feedback(run.ship===3?'Echo reset · start again':'Missed the carrier · try again')
+  if(boosted){
+   award('BOOST LOST')
+   feedback('Boost lost · −'+(pointsBefore-run.points)+' pts'+(run.ship===3?' · code reset':''))
+  }
   radio.ping(145,0,.23)
   if(!wide&&run.errors%2===0){feedback('Try Wide lock for a larger target.');flashUntil=performance.now()+3600}
   if(run.ship===3){
@@ -280,7 +362,8 @@ function transmit(value=tune,input=mode,queued=false){
   }
   return
  }
- lockMark={position:locked,until:performance.now()+400}
+ $('fork').hidden=true
+ lockMark={position:choosing?value:locked,until:performance.now()+400}
  set('direction','Routing…');$('send').disabled=true
  if(result==='relay'){
   feedback('Relay linked');radio.ping(890,0,.38);set('voice','Signal linked. Find the next carrier.')
@@ -311,6 +394,13 @@ function transmit(value=tune,input=mode,queued=false){
     set('echo-result','Nova came home on '+frequency(run.route[4][2])+' MHz, halfway between Piper ('+frequency(run.route[4][0])+') and Atlas ('+frequency(run.route[4][1])+').')
     showLog($('debrief'),log,i=>{radio.start();if(radio.enabled)radio.rescue(i);else set('summary','Enable audio to hear the crew.')})
     if(losses)$('summary').textContent+=' Tracking paused '+losses+ (losses===1?' time.':' times.')
+    $('result').hidden=!run.storm
+    if(run.storm){
+     const previousBest=best()
+     const high=best(run.points)
+     const delta=previousScore===null?'':(' · '+(run.points>=previousScore?'+':'')+(run.points-previousScore)+' vs last run')
+     set('result',(run.points>previousBest?'New best! ':'')+run.points+' pts · '+run.perfect+'/9 precise links · '+(run.boost?'Boost kept':run.path==='boost'?'Boost lost':run.shield?'Shield intact':'Shield used')+' · Best '+high+delta)
+    }
     show('finish')
     radio.speak('Piper left the porch light on. Nova made it home. Your constellation is ready.')
    },4800)
@@ -329,6 +419,10 @@ function tick(ms){
  const valid=fresh()
  if(valid&&head&&!gesture&&mode==='SmartSpectra')tune=steer(tune,destination,dt)
  const ev=run.step(tune,dt,{valid,wide})
+ if(valid&&run.storm&&run.ship===3&&run.band===1&&run.time>=clueAt){
+  clueAt=Infinity
+  voice(clue())
+ }
  if(!valid||expert||!wide||run.cooldown||ms>=queuedUntil)queuedUntil=0
  if(queuedUntil&&run.inside(tune,wide)){
    transmit(tune,'Speech gesture',true)
@@ -346,10 +440,12 @@ function tick(ms){
  if(previous!==mode+run.ship){renderFleet();previous=mode+run.ship}
  set('pilot',pilot.name);set('saved',run.ship+' / 5 HOME')
  set('callsign',pilot.call+(run.cooldown>0&&run.band===0?' · HOME ✓':' · '+pilot.task))
+ $('fork').hidden=!run.choice||!!run.cooldown
  $('echo').hidden=run.ship!==4||run.cooldown>0
  if(!$('echo').hidden){
    for(const [j,el] of [...$('echo').children].entries()){
-    el.className=run.band===j?'lit':run.band>j?'met':''
+    const index=run.storm&&run.reverse&&j<2?1-j:j
+   el.className=run.storm?(run.band>index?'met':''):run.band===j?'lit':run.band>j?'met':''
     el.textContent=['PIPER','ATLAS','MIDPOINT'][j]+'  '+(expert&&j===2&&run.band<3?'?':frequency(run.route[4][j]))
    }
  }
@@ -360,7 +456,8 @@ function tick(ms){
  const canSpeak=mode==='SmartSpectra'&&gesture&&valid&&speechArmed&&!run.cooldown&&!queuedUntil
  $('feedback').classList.toggle('speak-now',canSpeak&&wide&&!expert)
  if(mode==='SmartSpectra')set('arming',!gesture?'Button transmit':!valid?(state==='calibrating'?'Calibrating':'Waiting for signal'):run.cooldown?'Stand by':queuedUntil?'Call queued':canSpeak?'Speech ready':'Pause speaking to arm')
- if(queuedUntil)set('feedback','Queued · waiting for crossing · '+Math.ceil((queuedUntil-ms)/1000)+'s')
+ if(run.choice&&valid&&!run.cooldown)set('feedback',audible?(dialTarget<.5?'Transmit for Shield':'Transmit for Boost'):'Tune to either band')
+ else if(queuedUntil)set('feedback','Queued · waiting for crossing · '+Math.ceil((queuedUntil-ms)/1000)+'s')
  else if(mode==='SmartSpectra'&&valid&&gesture&&!run.cooldown&&wide&&!expert)set('feedback',$('arming').textContent==='Speech ready'?'Say “bring them home” · '+(run.locks+1)+'/9':'Pause speaking to arm')
  else if(ms>=flashUntil)set('feedback',!valid?(state==='calibrating'?'Calibrating · '+Math.round($('readiness').value*100)+'%':'Signal paused'):run.cooldown?'Stand by':audible?(puzzle?'Check the code before sending':mode==='SmartSpectra'&&gesture?($('arming').textContent==='Speech ready'?'Say “relay” now':'Pause speaking to arm'):'Send now'):mode==='SmartSpectra'&&gesture?'Say “relay” on the centered ping':'Press Space on the centered ping')
  $('send').classList.toggle('ready',valid&&audible&&!run.cooldown)
@@ -390,3 +487,4 @@ if(hosted){
  set('source-note','Browser edition · camera off')
 }
 if(location.hash==='#tour')walkthrough()
+if(location.hash==='#storm')startStorm()
