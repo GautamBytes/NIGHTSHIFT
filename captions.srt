@@ -1,207 +1,183 @@
 1
-00:00:00,280 --> 00:00:02,073
-Nightshift is a rescue game you can
+00:00:00,270 --> 00:00:01,494
+Ready for a rescue?
 
 2
-00:00:02,073 --> 00:00:03,709
-play without using your hands.
+00:00:01,494 --> 00:00:03,420
+In Nightshift, you play hands-free!
 
 3
-00:00:04,100 --> 00:00:06,123
-A solar storm stranded five pilots.
+00:00:04,180 --> 00:00:06,204
+Five pilots are lost in a solar storm.
 
 4
-00:00:06,123 --> 00:00:07,720
-You're their radio operator.
+00:00:06,204 --> 00:00:07,325
+You're on the radio!
 
 5
-00:00:08,060 --> 00:00:09,656
-Watch the orange needle.
+00:00:08,550 --> 00:00:10,005
+See that orange needle?
 
 6
-00:00:09,656 --> 00:00:12,074
-As the player breathes, it moves across
+00:00:10,005 --> 00:00:12,261
+Watch it move as our player breathes.
 
 7
-00:00:12,074 --> 00:00:12,836
-the dial.
+00:00:13,530 --> 00:00:15,510
+The green band is Piper's channel.
 
 8
-00:00:13,170 --> 00:00:15,133
-That green band is Piper's frequency.
+00:00:15,510 --> 00:00:16,938
+Let's give him a call!
 
 9
-00:00:15,133 --> 00:00:16,976
-To call him, the player just has
-
-10
-00:00:16,976 --> 00:00:17,611
-to speak.
-
-11
 00:00:18,160 --> 00:00:19,239
 PLAYER  Bring them home.
 
+10
+00:00:20,050 --> 00:00:21,954
+That call waits up to six seconds.
+
+11
+00:00:21,954 --> 00:00:23,800
+Hit the band, and you're through!
+
 12
-00:00:19,630 --> 00:00:21,495
-The call waits up to six seconds.
-
-13
-00:00:21,495 --> 00:00:23,447
-When the needle hits the band, Piper
-
-14
-00:00:23,447 --> 00:00:24,118
-hears you.
-
-15
 00:00:24,550 --> 00:00:25,234
 PILOT  Piper here.
 
-16
+13
 00:00:25,234 --> 00:00:25,846
 PILOT  I'm safe.
 
-17
+14
 00:00:25,846 --> 00:00:27,386
 PILOT  Please, find my sister Nova.
 
+15
+00:00:27,810 --> 00:00:29,112
+Piper’s sister is Nova.
+
+16
+00:00:29,112 --> 00:00:31,358
+To find her, let's bring the other pilots
+
+17
+00:00:31,358 --> 00:00:32,075
+home first.
+
 18
-00:00:27,680 --> 00:00:29,010
-Piper's sister is Nova.
+00:00:32,950 --> 00:00:34,682
+One webcam, two signals.
 
 19
-00:00:29,010 --> 00:00:30,786
-To find her, we need to rescue
+00:00:34,682 --> 00:00:36,792
+That's the magic of SmartSpectra.
 
 20
-00:00:30,786 --> 00:00:32,132
-the other pilots first.
-
-21
-00:00:32,600 --> 00:00:34,912
-The webcam feeds two signals into the
-
-22
-00:00:34,912 --> 00:00:37,063
-game, through the SmartSpectra SDK.
-
-23
-00:00:37,500 --> 00:00:38,553
+00:00:37,830 --> 00:00:39,176
 It sees you speak.
 
+21
+00:00:39,176 --> 00:00:40,586
+Your mic stays off!
+
+22
+00:00:41,580 --> 00:00:43,277
+Talking moves your chest, too.
+
+23
+00:00:43,277 --> 00:00:45,244
+So you can call first, then tune.
+
 24
-00:00:38,553 --> 00:00:39,513
-It doesn't listen.
+00:00:46,350 --> 00:00:48,562
+In a real game, all nine links came
 
 25
-00:00:39,513 --> 00:00:40,821
-Your microphone stays off.
+00:00:48,562 --> 00:00:49,390
+from speech.
 
 26
-00:00:41,320 --> 00:00:42,965
-Speaking moves your chest, too.
+00:00:49,390 --> 00:00:50,958
+Eight used timing assists.
 
 27
-00:00:42,965 --> 00:00:44,698
-That's why the game lets you call
+00:00:52,410 --> 00:00:53,595
+Want to play by ear?
 
 28
-00:00:44,698 --> 00:00:45,713
-first, then tune.
+00:00:53,595 --> 00:00:55,523
+Turn off the screen and listen for the
 
 29
-00:00:46,280 --> 00:00:48,580
-In one real playthrough, all nine links
+00:00:55,523 --> 00:00:56,219
+bright ping.
 
 30
-00:00:48,580 --> 00:00:49,733
-came from speech.
+00:01:02,170 --> 00:01:02,680
+There!
 
 31
-00:00:49,733 --> 00:00:51,428
-Eight used timing assistance.
+00:01:02,680 --> 00:01:04,065
+Press the space bar!
 
 32
-00:00:51,930 --> 00:00:53,709
-There's another way to play.
+00:01:04,560 --> 00:01:05,821
+Here's the fun part.
 
 33
-00:00:53,709 --> 00:00:55,915
-With the screen dark, one button is
+00:01:05,821 --> 00:01:07,573
+Remember those first two ships?
 
 34
-00:00:55,915 --> 00:00:56,461
-enough.
+00:01:07,573 --> 00:01:09,286
+Their frequencies lead to Nova!
 
 35
-00:00:56,461 --> 00:00:57,006
-Listen.
-
-36
-00:01:02,170 --> 00:01:02,976
-Hear that?
-
-37
-00:01:02,976 --> 00:01:04,321
-Hit the space bar.
-
-38
-00:01:04,520 --> 00:01:05,547
-Now for Nova.
-
-39
-00:01:05,547 --> 00:01:07,436
-Remember the first two ships?
-
-40
-00:01:07,436 --> 00:01:09,336
-Their frequencies are the key.
-
-41
-00:01:09,660 --> 00:01:10,733
+00:01:09,740 --> 00:01:10,745
 Find Piper.
 
-42
-00:01:10,733 --> 00:01:11,805
+36
+00:01:10,745 --> 00:01:11,751
 Find Atlas.
 
-43
-00:01:11,805 --> 00:01:13,770
-Then meet them halfway.
+37
+00:01:11,751 --> 00:01:13,536
+Now meet them halfway!
 
-44
+38
 00:01:14,280 --> 00:01:14,782
 PILOT  Piper?
 
-45
+39
 00:01:14,782 --> 00:01:15,463
 PILOT  It's me.
 
-46
+40
 00:01:15,463 --> 00:01:17,121
 PILOT  Leave the porch light on.
 
-47
+41
 00:01:17,121 --> 00:01:18,219
 PILOT  I'm coming home.
 
-48
-00:01:18,740 --> 00:01:20,238
-Each star marks a rescue.
+42
+00:01:18,870 --> 00:01:20,405
+Each star is a rescue.
 
-49
-00:01:20,238 --> 00:01:22,311
-The line between them follows the path
+43
+00:01:20,405 --> 00:01:21,200
+That line?
 
-50
-00:01:22,311 --> 00:01:22,980
-you took.
+44
+00:01:21,200 --> 00:01:22,837
+It's the path you took!
 
-51
-00:01:24,530 --> 00:01:25,736
-All five ships are home.
+45
+00:01:24,680 --> 00:01:26,032
+All five are home!
 
-52
-00:01:25,736 --> 00:01:26,652
-This is your sky.
+46
+00:01:26,032 --> 00:01:27,389
+You drew that sky!
