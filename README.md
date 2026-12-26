@@ -61,3 +61,13 @@ With the game server running, run `node tests/live.mjs --head` for Head steer or
 ![Example manual flight postcard](proof/star-map.png)
 
 Read [camera and storage details](docs/PRIVACY.md) before starting a scan. The public Pages branch contains the camera-free experience and the film. The local app is served from the main branch.
+
+## Storm Run
+
+[Try the optional challenge](https://gautambytes.github.io/NIGHTSHIFT/#storm) · [Rules and scoring](docs/STORM.md)
+
+Nine links, no countdown. After Piper, decoy carriers also ping. At Lumi, choose a shield against one miss or wager your extra precision points on a clean finish. Listen for Sol’s code, then use your own first two landings to bring Nova home. Replay the same puzzle to compare scores, or choose a new storm.
+
+![The Shield and Boost bands on Lumi’s dial](proof/storm.png)
+
+The film shows the original flight. Storm is optional and has separate browser and synthetic SDK checks. With a local server running, use `node tests/storm.mjs`. For the camera-free test of head and speech packets, run `node tests/storm-sensor.mjs` on a free port 4643. No new human camera trial is claimed.

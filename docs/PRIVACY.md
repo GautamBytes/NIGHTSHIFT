@@ -19,3 +19,5 @@ In Breath mode the sensor adapter keeps up to 14 seconds of stable movement samp
 Run node --test tests/sensor.test.mjs. The suite imports the installed SDK, constructs and tears down a wrapper without starting capture, and passes synthetic packets through the SDK's actual protobuf encoder and decoder. Fake camera events exercise calibration, loss, stale data, stop and error recovery. Those checks do not establish live camera support, latency or reliability. A real session needs a compatible camera, permission, available free credits, a valid key and explicit consent.
 
 The flight recorder is in memory only. It uses the normalized tuner positions, relative times, control choices and outcomes to explain successful transmissions. It retains no camera or microphone recordings. Return home or close the page to discard it. Saving the star map does not save a separate log.
+
+Storm Run stores your highest completed score in this browser under `nightshift.storm.best.v2`. Clearing site data removes it. No scores are uploaded. The route and replay comparison are kept in memory.

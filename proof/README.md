@@ -28,3 +28,7 @@ In a separate camera-free single-switch trial on the release build, the player p
 - A strict rate estimate could disappear during speech. Chest motion is an explicit alternative. The user can always return to manual controls.
 - At 30 frames per second, a short call could be missed. A quiet interval now arms one trigger. It requires three stable detected samples spanning at least 55 ms. Guided Wide lock can queue one call for up to six seconds. It still needs a real target crossing.
 - Nova's final target is halfway between the first two accepted radio positions. Every marker on the new [example map](star-map.png) uses its own final accepted frequency. Its path comes from the manual demonstration.
+
+## Optional Storm Run
+
+The original game and its film remain the main demonstration. In separate automated browser runs on the same Storm route, missing Sol’s second note once gave 1,650 points with Shield and 1,510 with Boost when every retained link was precise. A clean Boost run can reach 2,000. In Storm, head steering keeps a continuous response through the dial midpoint so a player can reach a target just beside neutral. Regular Head steer retains the neutral zone used in the original test.

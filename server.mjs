@@ -52,7 +52,7 @@ const server=http.createServer(async(req,res)=>{
  busy=true
  try{
  sensor=await loadSensor()
- const initial=await sensor.start(data.gesture===true,data.head===true,data.movementOnly===true);if(initial.state==="error")return fail(initial.message)
+ const initial=await sensor.start(data.gesture===true,data.head===true,data.movementOnly===true,data.storm===true);if(initial.state==="error")return fail(initial.message)
  session=crypto.randomUUID();lastSeen=Date.now()
  return send(200,{session})
  }catch{await stop();return fail('Camera unavailable. Check SDK setup, key, free credits and macOS camera permission.')}

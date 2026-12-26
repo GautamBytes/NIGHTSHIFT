@@ -87,7 +87,7 @@ function tuner(movementOnly) {
   return {append,read,reset,interrupt(){recovery=3},get timestamp(){return timestamp}}
 }
 
-function headTuner(){
+function headTuner(precision){
   let timestamp=-1,last=null,center=null,value=.5
   const baseline=[]
   function reset(){
@@ -117,7 +117,7 @@ function headTuner(){
       const radius=width*.075
       center=Math.max(x-radius,Math.min(x+radius,center))
       const offset=(center-x)/width
-      value+=.35*((Math.abs(offset)<.012?.5:clamp(.5+offset*7))-value)
+      value+=.35*((!precision&&Math.abs(offset)<.012?.5:clamp(.5+offset*7))-value)
     }
   }
   function read(now){
@@ -163,11 +163,11 @@ export function createSensor({apiKey=process.env.PRESAGE_API_KEY, load=importSDK
     return closing.then(status)
   }
 
-  async function start(gesture=false,head=false,movementOnly=false) {
+  async function start(gesture=false,head=false,movementOnly=false,precision=false) {
     if (!configured) return stop('PRESAGE_API_KEY is missing. Set it in the server environment or use manual mode.')
     if (current) return status()
     const id=++generation
-    const session=current={tuning:head?headTuner():tuner(movementOnly),since:now()}
+    const session=current={tuning:head?headTuner(precision):tuner(movementOnly),since:now()}
     const active=()=>id===generation
     snapshot={...neutral,state:'starting',message:'Starting SmartSpectra…'}
     try {

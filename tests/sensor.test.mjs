@@ -299,3 +299,15 @@ test('short visible speech at 30fps needs three stable frames and a quiet rearm'
  assert.equal(sensor.status().pulse,1)
  await sensor.stop()
 })
+
+test('Storm steering can settle on a midpoint 0.8 MHz above center',async()=>{
+ const {sensor,sessions,advance}=fixture()
+ await sensor.start(false,true,false,true)
+ for(let i=1;i<=58;i++){
+   advance(50)
+   const value=Array.from({length:25},(_,j)=>({x:j+40-(i>30?22*.04/7:0),y:4}))
+   sessions[0].events.metrics(Metrics.encode({face:{landmarks:[{timestamp:i*50000,stable:true,value}]}}).finish())
+ }
+ assert.ok(Math.abs(sensor.status().value-.54)<.002)
+ await sensor.stop()
+})
