@@ -28,7 +28,7 @@ const server=http.createServer(async(req,res)=>{
  if(/^\/voices\/[0-4]\.wav$/.test(path))return send(200,await readFile(new URL('./public'+path,import.meta.url)),'audio/wav')
  if(path==='/')path='/index.html'
  if(!/^\/[\w.-]+$/.test(path)||path.includes('..'))return fail('Missing',404)
- const type={css:'text/css',js:'text/javascript',woff2:'font/woff2',html:'text/html',svg:'image/svg+xml'}[path.split('.').at(-1)]
+ const type={css:'text/css',js:'text/javascript',woff2:'font/woff2',html:'text/html',svg:'image/svg+xml',webp:'image/webp'}[path.split('.').at(-1)]
  if(!type)return fail('Missing',404)
  return send(200,await readFile(new URL('./public'+path,import.meta.url)),type)
  }

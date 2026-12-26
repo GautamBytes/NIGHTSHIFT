@@ -31,7 +31,7 @@ The green band is Piper's channel.
 Let's give him a call!
 
 9
-00:00:18,160 --> 00:00:19,239
+00:00:18,160 --> 00:00:19,494
 PLAYER  Bring them home.
 
 10
@@ -55,129 +55,133 @@ PILOT  I'm safe.
 PILOT  Please, find my sister Nova.
 
 15
-00:00:27,810 --> 00:00:29,112
-Piper’s sister is Nova.
+00:00:27,810 --> 00:00:29,104
+Nova is Piper's sister.
 
 16
-00:00:29,112 --> 00:00:31,358
-To find her, let's bring the other pilots
+00:00:29,104 --> 00:00:31,320
+Three pilots stand between us and her last
 
 17
-00:00:31,358 --> 00:00:32,075
-home first.
+00:00:31,320 --> 00:00:32,101
+known signal.
 
 18
-00:00:32,950 --> 00:00:34,682
-One webcam, two signals.
+00:00:32,590 --> 00:00:35,020
+Presage SmartSpectra turns webcam signals
 
 19
-00:00:34,682 --> 00:00:36,792
-That's the magic of SmartSpectra.
+00:00:35,020 --> 00:00:36,358
+into two controls.
 
 20
-00:00:37,830 --> 00:00:39,176
-It sees you speak.
+00:00:36,810 --> 00:00:38,260
+Chest movement tunes.
 
 21
-00:00:39,176 --> 00:00:40,586
-Your mic stays off!
+00:00:38,260 --> 00:00:39,716
+Visible speech calls.
 
 22
-00:00:41,580 --> 00:00:43,277
-Talking moves your chest, too.
+00:00:39,716 --> 00:00:40,684
+No microphone.
 
 23
-00:00:43,277 --> 00:00:45,244
-So you can call first, then tune.
+00:00:41,130 --> 00:00:43,291
+Speaking moves your chest too, so a call
 
 24
-00:00:46,350 --> 00:00:48,562
-In a real game, all nine links came
+00:00:43,291 --> 00:00:45,044
+can wait for the next crossing.
 
 25
-00:00:48,562 --> 00:00:49,390
-from speech.
+00:00:45,680 --> 00:00:47,950
+In a real game, all nine links came
 
 26
-00:00:49,390 --> 00:00:50,958
-Eight used timing assists.
+00:00:47,950 --> 00:00:48,798
+from speech.
 
 27
-00:00:52,410 --> 00:00:53,595
-Want to play by ear?
+00:00:48,798 --> 00:00:50,408
+Eight used timing assists.
 
 28
-00:00:53,595 --> 00:00:55,523
-Turn off the screen and listen for the
+00:00:50,910 --> 00:00:52,021
+Or play by ear.
 
 29
-00:00:55,523 --> 00:00:56,219
-bright ping.
+00:00:52,021 --> 00:00:53,966
+Press space on the bright ping!
 
 30
-00:01:02,170 --> 00:01:02,680
-There!
+00:00:57,400 --> 00:00:59,666
+Every day, everyone gets the same
 
 31
-00:01:02,680 --> 00:01:04,065
-Press the space bar!
+00:00:59,666 --> 00:01:00,564
+new rescue.
 
 32
-00:01:04,560 --> 00:01:05,821
-Here's the fun part.
+00:01:00,980 --> 00:01:03,536
+Take a shield, or double your bonus and
 
 33
-00:01:05,821 --> 00:01:07,573
-Remember those first two ships?
+00:01:03,536 --> 00:01:04,670
+risk losing it!
 
 34
-00:01:07,573 --> 00:01:09,286
-Their frequencies lead to Nova!
+00:01:05,240 --> 00:01:07,182
+Space weather changes the bands.
 
 35
-00:01:09,740 --> 00:01:10,745
-Find Piper.
+00:01:07,182 --> 00:01:08,445
+Remember Sol's code!
 
 36
-00:01:10,745 --> 00:01:11,751
-Find Atlas.
+00:01:08,920 --> 00:01:11,798
+For Nova, find Piper, then Atlas.
 
 37
-00:01:11,751 --> 00:01:13,536
+00:01:11,798 --> 00:01:13,672
 Now meet them halfway!
 
 38
-00:01:14,280 --> 00:01:14,782
+00:01:14,200 --> 00:01:14,701
 PILOT  Piper?
 
 39
-00:01:14,782 --> 00:01:15,463
+00:01:14,701 --> 00:01:15,380
 PILOT  It's me.
 
 40
-00:01:15,463 --> 00:01:17,121
+00:01:15,380 --> 00:01:17,034
 PILOT  Leave the porch light on.
 
 41
-00:01:17,121 --> 00:01:18,219
+00:01:17,034 --> 00:01:18,130
 PILOT  I'm coming home.
 
 42
-00:01:18,870 --> 00:01:20,405
-Each star is a rescue.
+00:01:18,540 --> 00:01:20,464
+Each star marks a rescue.
 
 43
-00:01:20,405 --> 00:01:21,200
+00:01:20,464 --> 00:01:21,376
 That line?
 
 44
-00:01:21,200 --> 00:01:22,837
-It's the path you took!
+00:01:21,376 --> 00:01:22,491
+You drew it!
 
 45
-00:01:24,680 --> 00:01:26,032
-All five are home!
+00:01:22,970 --> 00:01:25,626
+Earn pilot badges, unlock new suits, and
 
 46
-00:01:26,032 --> 00:01:27,389
-You drew that sky!
+00:01:25,626 --> 00:01:26,932
+try again tomorrow!
+
+47
+00:01:27,340 --> 00:01:28,978
+All five are home!

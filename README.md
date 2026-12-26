@@ -1,10 +1,10 @@
 # NIGHTSHIFT · The Last Frequency
 
-[Play the browser edition](https://gautambytes.github.io/NIGHTSHIFT/#tour) · [Watch 90 seconds](https://gautambytes.github.io/NIGHTSHIFT/film.html) · [Review the live test](proof/README.md)
+[Daily Rescue](https://gautambytes.github.io/NIGHTSHIFT/#daily) · [Play the browser edition](https://gautambytes.github.io/NIGHTSHIFT/#tour) · [Watch 90 seconds](https://gautambytes.github.io/NIGHTSHIFT/film.html) · [Review the live test](proof/README.md)
 
 ![Nightshift station above Earth](proof/cover.jpg)
 
-Piper is safe. His sister is still out there. Tune an orbital radio, rescue five pilots across nine signals and find Nova on a frequency only your first two rescues could have produced.
+Piper’s first call is about his missing sister. Tune an orbital radio, rescue five pilots across nine signals and find Nova on a frequency only your first two rescues could have produced.
 
 **Try it in 30 seconds.** Open the tour, play the center cue, choose the one-switch rescue and press Space when you hear that bright ping again. The browser edition uses no camera, login or key. Manual flight and the explicitly labeled simulation are also available.
 
@@ -70,4 +70,14 @@ Nine links, no countdown. After Piper, decoy carriers also ping. At Lumi, choose
 
 ![The Shield and Boost bands on Lumi’s dial](proof/storm.png)
 
-The film shows the original flight. Storm is optional and has separate browser and synthetic SDK checks. With a local server running, use `node tests/storm.mjs`. For the camera-free test of head and speech packets, run `node tests/storm-sensor.mjs` on a free port 4643. No new human camera trial is claimed.
+The film includes the latest daily route and an earlier live test. Storm is optional and has separate browser and synthetic SDK checks. With a local server running, use `node tests/storm.mjs`. For the camera-free test of head and speech packets, run `node tests/storm-sensor.mjs` on a free port 4643. No new human camera trial is claimed.
+
+## Daily Rescue and the crew locker
+
+A new shared Storm route opens at midnight UTC. Ion echoes create decoys, ice fog narrows the bands and solar pulses change their width. Earn a badge for each pilot, then equip Lagoon, Sunburst or Eclipse. Your best scores, suit choice and badges stay in your browser.
+
+[How to unlock each suit](docs/STORM.md) · [3D models and WebGL fallback](studio/README.md)
+
+![Eclipse suit selected on the Nightshift home screen](proof/crew.png)
+
+Run `node tests/daily.mjs`, `node tests/crew.mjs` and `node tests/wardrobe.mjs` with a local server running. These use isolated browser profiles. The browser edition needs no device permissions.

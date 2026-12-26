@@ -1,3 +1,5 @@
+import {locker,daily,badges,suits} from './rewards.js'
+import {dress,outfit} from './cast.js'
 import {framing} from './framing.js'
 import {soundCheck} from './check.js'
 import {showLog} from './logbook.js'
@@ -6,12 +8,17 @@ import {Radio} from './audio.js'
 import {initSpace} from './space.js'
 import {map} from './postcard.js'
 const $=id=>document.getElementById(id),scene=initSpace($('space')),radio=new Radio()
+let storage
+try{storage=window.localStorage}catch{}
+const rewards=locker(storage)
+const cast=dress(fleet,rewards.suit)
+let day=null
 const modal=$('modal'),dial=$('receiver'),canvas=$('scope'),ctx=canvas.getContext('2d')
 let log=[],losses=0,mode='',run,playing=false,tune=.5,wide=false,reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 let paused=false,session='',state='',age=0,scan=0,last=0,latest='',pollTimer,activity=0
 const set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v}
 const event=(id,fn)=>$(id).onclick=fn
-function show(page){for(const id of ['landing','game','finish'])$(id).hidden=id!==page}
+function show(page){document.body.dataset.view=page;cast.view(page);for(const id of ['landing','game','finish'])$(id).hidden=id!==page}
 function voice(line){latest=line;set('voice',line);radio.speak(line)}
 let guidance='',lastHintAt=-Infinity
 let speechFresh=false,clueAt=Infinity,previousScore=null,lockMark=null,speechArmed=false,queuedUntil=0,movementOnly=false,destination=.5,head=false,gesture=false,seenPulse=0,expert=false,speed=1,mixed=false,flashUntil=0,seed=1,previous=''
@@ -32,24 +39,24 @@ function intro(){
    voice(band.name+'. Say bring them home once, then pause.')
    return
  }
- voice(band.name+'. '+run.instruction+(expert&&(run.ship!==4||run.storm)&&run.ship>0?'':' Find '+frequency(run.target)+' megahertz.'))
+ voice(band.name+'. '+(run.storm&&run.weather.id!=='clear'?run.weather.hint+'. ':'')+run.instruction+(expert&&(run.ship!==4||run.storm)&&run.ship>0?'':' Find '+frequency(run.target)+' megahertz.'))
 }
 function paint(){
  const w=canvas.width,h=canvas.height,band=run.width(wide)
- ctx.fillStyle='#04111e';ctx.fillRect(0,0,w,h)
+ ctx.fillStyle='#110f32';ctx.fillRect(0,0,w,h)
  if(!expert||run.ship===0){
- ctx.fillStyle='#58eddb23';ctx.fillRect((run.target-band)*w,0,2*band*w,h)
+ ctx.fillStyle='#41f7dc42';ctx.fillRect((run.target-band)*w,0,2*band*w,h)
  }
  if(run.ship===1&&!expert){
  ctx.fillStyle='#f498722b';ctx.fillRect(.16*w,0,.18*w,h)
  ctx.fillStyle='#ffc490';ctx.fillText('DECOY',.25*w,h-10)
  }
- ctx.font='22px monospace';ctx.textAlign='center'
+ ctx.font='bold '+(innerWidth<660?36:25)+'px monospace';ctx.textAlign='center'
  for(let i=0;i<=100;i++){
   const x=i*w/100
   ctx.fillStyle=i%5?'#315062':'#88abbd'
   ctx.fillRect(x,0,2,i%5?11:25)
-  if(i%10===0&&i>0&&i<100)ctx.fillText(100+i/5,x,54)
+  if(i%(innerWidth<660?20:10)===0&&i>0&&i<100)ctx.fillText(100+i/5,x,54)
  }
  if(expert&&run.ship>0){
   ctx.fillStyle='#85eee52b'
@@ -65,9 +72,9 @@ function paint(){
  ctx.beginPath()
  const trail=run.trail.slice(-120)
  for(let i=0;i<trail.length;i++)ctx.lineTo((120-trail.length+i)*w/119,205-trail[i]*1.4)
- ctx.strokeStyle='#5194a4';ctx.lineWidth=4;ctx.stroke()
- for(const [x,col] of [[run.target,'#81f1de'],[tune,'#ff8a54']]){
- if(expert&&run.ship>0&&col==='#81f1de')continue
+ ctx.strokeStyle='#9184dc';ctx.lineWidth=4;ctx.stroke()
+ for(const [x,col] of [[run.target,'#69ffe0'],[tune,'#ff944e']]){
+ if(expert&&run.ship>0&&col==='#69ffe0')continue
  ctx.fillStyle=col;ctx.fillRect(x*w-3,0,6,h)
  ctx.beginPath();ctx.arc(x*w,123,11,0,7);ctx.fill()
  }
@@ -82,6 +89,7 @@ function paint(){
 function soundState(){
  set('sound',radio.enabled?'Audio on':'Audio off');$('sound').setAttribute('aria-pressed',radio.enabled)
  set('motion',reduced?'Motion off':'Motion on');$('motion').setAttribute('aria-pressed',!reduced)
+ cast.motion(reduced)
  scene({reduced})
 }
 soundState()
@@ -114,7 +122,7 @@ function home(){
  log=[];$('debrief').replaceChildren();$('chart').getContext('2d').clearRect(0,0,1500,800);run=null;show('landing');scene({playing:false,won:false,progress:0,tune:.5})
 }
 event('home',home);event('exit',home);event('again',home)
-async function live(resuming=false,storm=false){
+async function live(resuming=false,storm=false,challenge=null){
  $('content').replaceChildren();const info=await (await fetch('/health')).json()
  dialog('Before the camera starts',`<p>SmartSpectra reads chest movement and breathing rate in Breath mode, or facial landmarks in Head steer. No microphone. Optional speaking detection uses visible mouth movement. Keep only consenting people in frame. Sit comfortably with your face and shoulders lit. Breathe normally.</p>
  <p>The game saves no video or raw trace. The tuner path stays in memory and shapes your optional postcard. Presage authenticates and measures usage online. Optional telemetry is off. <a href="https://presagetech.com/docs/smartspectra-sdk/telemetry-and-privacy" target="_blank" rel="noreferrer">SDK privacy ↗</a></p>
@@ -156,7 +164,7 @@ async function live(resuming=false,storm=false){
  window.addEventListener('focus',checkKey)
  modal.addEventListener('close',()=>window.removeEventListener('focus',checkKey),{once:true})
  await checkKey()
- event('manual',()=>begin('Manual',resuming,false,storm))
+ event('manual',()=>begin('Manual',resuming,false,storm,challenge))
  event('start',async()=>{
  stopPreview()
  const generation=activity
@@ -169,27 +177,48 @@ async function live(resuming=false,storm=false){
  const result=await post('/start',{consent:true,free:true,gesture,head,movementOnly,storm:resuming?run.storm:storm})
  if(document.hidden||!modal.open||generation!==activity){await post('/stop',{session:result.session});return}
  if(resuming&&(previousHead!==head||previousMotion!==movementOnly))mixed=true
- session=result.session;begin('SmartSpectra',resuming,false,storm);poll(session)
+ session=result.session;begin('SmartSpectra',resuming,false,storm,challenge);poll(session)
  }catch(e){if($('error')){set('error',e.message);$('start').disabled=false;$('consent').disabled=false}}
  })
 }
 event('launch',()=>{radio.start();live()})
 event('practice',()=>begin('Manual'))
-function startStorm(){
- dialog('Storm run',`<small>9 links · 2 routes · no timer</small>
+function startStorm(isDaily=false){
+ const challenge=isDaily?daily():null
+ const forecast=challenge?mission(challenge.seed,null,true):null
+ dialog(challenge?'Daily rescue':'Storm run',`<small>${challenge?challenge.key+' · UTC':'9 links · 2 routes'} · no timer</small>
+ ${challenge?'<p>Everyone starts with the same route and weather. Finish to unlock Sunburst. A new flight begins at midnight UTC.</p>':''}
+ <div class="forecast">${forecast?forecast.forecast.map((w,i)=>'<span>'+fleet[i].name+' · '+w.name+'</span>').join(''):'Weather changes between pilots. Watch for extra pings and shifting band widths.'}</div>
  <p>Tune to a band and transmit. The bright center strip earns 50 bonus points within 0.5 MHz of the signal. Chain clean hits for up to 50 extra points each.</p>
  <p>After Piper, every band pings. Follow the pilot’s clue. Lumi offers one shield or double precision. Miss after picking Boost and you lose its extra points. Remember Sol’s two notes. Wait eight seconds for a hint or press R.</p>
  <button class="primary" id="storm-manual">Fly with the dial</button>
  <button id="storm-switch">Use one switch</button>
  ${hosted?'':'<button id="storm-live">Set up camera</button>'}
  <p id="record"></p><small>Replay repeats the puzzle. New storm shuffles it.</small>`)
- set('record','Personal best on this device · '+best())
- event('storm-manual',()=>begin('Manual',false,false,true))
- event('storm-switch',()=>begin('Single switch',false,false,true))
- if(!hosted)event('storm-live',()=>{modal.close();live(false,true)})
+ set('record',challenge?'Daily best on this device · '+rewards.best(challenge):'Personal best on this device · '+best())
+ event('storm-manual',()=>begin('Manual',false,false,true,challenge))
+ event('storm-switch',()=>begin('Single switch',false,false,true,challenge))
+ if(!hosted)event('storm-live',()=>{modal.close();live(false,true,challenge)})
 }
-event('storm',startStorm)
-event('remix',startStorm)
+event('storm',()=>startStorm())
+event('remix',()=>startStorm())
+function updateLocker(){
+ set('locker','Crew locker · '+rewards.badges.length+'/5')
+}
+function openLocker(){
+ dialog('Crew locker',`<small>Suit up · all five pilots</small>
+ <div class="suits">${suits.map(([name,rule],i)=>`<button data-suit="${i}" aria-pressed="${i===rewards.suit}" ${rewards.unlocked(i)?'':'disabled'}><img src="${outfit(0,i,true)}" alt=""><b>${name}</b><span>${rewards.unlocked(i)?i===rewards.suit?'Equipped':'Equip':rule}</span></button>`).join('')}</div>
+ <small>Mastery · ${rewards.badges.length} of 5</small>
+ <p class="local">Finish the flight to keep your badges. Simulation is practice only.</p>
+ ${badges.map(([name,rule],i)=>`<div class="badge ${rewards.badges.includes(i)?'owned':''}"><img src="${outfit(i,rewards.suit)}" alt=""><div><b>${fleet[i].name} · ${name}</b><br>${rule}</div><strong aria-label="${rewards.badges.includes(i)?'Earned':'Locked'}">${rewards.badges.includes(i)?'★':'☆'}</strong></div>`).join('')}
+ <p class="local">${rewards.volatile?'Progress lasts for this tab only.':'Scores, suit choice and badges stay on this browser.'}</p>`)
+ for(const btn of modal.querySelectorAll('[data-suit]'))btn.onclick=()=>{
+  if(rewards.equip(Number(btn.dataset.suit))){cast.equip(rewards.suit);modal.close()}
+ }
+}
+event('daily',()=>startStorm(true))
+event('locker',openLocker)
+updateLocker()
 function best(points=0){
  try{
    const key='nightshift.storm.best.v2'
@@ -257,10 +286,17 @@ async function poll(id){
  pollTimer=setTimeout(()=>poll(id),75)
  }catch(e){if(session===id){pause();voice(e.message+' Camera stopped. Resume or use manual tuning.');set('diagnostic','Capture stopped')}}
 }
-function begin(kind,resume=false,same=false,storm=false){
+function begin(kind,resume=false,same=false,storm=false,challenge=null){
  lockMark=null;modal.close();radio.start();$('controls').hidden=false;previous=''
  if(kind!=='SmartSpectra')disconnect()
- if(!resume||!run){previousScore=same&&storm?run.points:null;clueAt=Infinity;log=[];losses=0;mixed=false;expert=storm;speed=1;if(!same)seed=crypto.getRandomValues(new Uint32Array(1))[0];run=mission(seed,same&&!storm?run.route[4]:null,storm);tune=.5}else if(mode!==kind){mixed=true;run.grace=0}
+ if(!resume||!run){
+  previousScore=same&&storm?run.points:null
+  clueAt=Infinity;log=[];losses=0;mixed=false;expert=storm;speed=1
+  if(!same){day=challenge;seed=day?.seed??crypto.getRandomValues(new Uint32Array(1))[0]}
+  run=mission(seed,same&&!storm?run.route[4]:null,storm)
+  run.simulated=kind==='Simulation';tune=.5
+ }else if(mode!==kind){mixed=true;run.grace=0}
+ $('weather').hidden=!run.storm
  document.body.classList.remove('black');set('dark','Dark screen');mode=kind;playing=true;paused=false;scan=0;wide=kind==='SmartSpectra';state=wide?'starting':'ready'
  guidance='';lastHintAt=-Infinity
  $('signal-panel').hidden=kind!=='SmartSpectra';$('readiness').value=0;set('arming','Waiting')
@@ -269,7 +305,7 @@ function begin(kind,resume=false,same=false,storm=false){
  $('level').hidden=run.storm
  set('award','')
  if(run.storm){
-  set('route','Flight '+seed.toString(36).toUpperCase())
+  set('route',day?'Daily '+day.key:'Flight '+seed.toString(36).toUpperCase())
   $('chain').innerHTML='<i></i>'.repeat(9)
   scoreboard()
  }
@@ -282,7 +318,7 @@ function begin(kind,resume=false,same=false,storm=false){
  set('pause','Pause');set('assist',wide?'Wide lock on':'Wide lock off')
  $('send').disabled=false
  $('manualNow').hidden=kind==='Manual'
- dial.disabled=kind!=='Manual';show('game')
+ dial.disabled=kind!=='Manual';renderFleet();show('game')
  scene({playing:true,won:false,progress:run.ship/5})
  if(wide)voice(head?'Camera warming up. Look straight ahead.':'Camera warming up. Breathe normally.');else intro()
 }
@@ -371,6 +407,7 @@ function transmit(value=tune,input=mode,queued=false){
   feedback('Relay linked');radio.ping(890,0,.38);set('voice','Signal linked. Find the next carrier.')
  }else if(result==='saved'||result==='home'){
   const i=run.ship-1
+  cast.rescue(i)
   latest=radio.rescue(i)
   if(i<2)feedback('Saved beacon · '+frequency(run.route[4][i])+' MHz')
   set('voice',fleet[i].name+' · “'+latest+'”')
@@ -379,6 +416,9 @@ function transmit(value=tune,input=mode,queued=false){
   scene({progress:run.ship/5,won:result==='home'})
   if(result==='home'){
    $('echo').hidden=true;const final=run
+   const oldDaily=day?rewards.best(day):0
+   const prizes=rewards.finish(run,day)
+   updateLocker()
    playing=false;disconnect();document.body.classList.remove('black');set('dark','Dark screen')
    $('feedback').classList.remove('speak-now');set('feedback','All ships home');set('arming','Camera off')
    set('saved','5 / 5 HOME');set('pilot','Nova');set('callsign','Transport 05 · HOME ✓')
@@ -398,10 +438,16 @@ function transmit(value=tune,input=mode,queued=false){
     if(losses)$('summary').textContent+=' Tracking paused '+losses+ (losses===1?' time.':' times.')
     $('result').hidden=!run.storm
     if(run.storm){
-     const previousBest=best()
-     const high=best(run.points)
+     const previousBest=day?oldDaily:best()
+     const high=day?Math.max(oldDaily,run.points):best(run.points)
      const delta=previousScore===null?'':(' · '+(run.points>=previousScore?'+':'')+(run.points-previousScore)+' vs last run')
-     set('result',(run.points>previousBest?'New best! ':'')+run.points+' pts · '+run.perfect+'/9 precise links · '+(run.boost?'Boost kept':run.path==='boost'?'Boost lost':run.shield?'Shield intact':'Shield used')+' · Best '+high+delta)
+     set('result',(run.points>previousBest?'New best! ':'')+run.points+' pts · '+run.perfect+'/9 precise links · '+(run.boost?'Boost kept':run.path==='boost'?'Boost lost':run.shield?'Shield intact':'Shield used')+(day?' · Daily best ':' · Best ')+high+delta)
+    }
+    const wins=[...prizes.earned.map(i=>badges[i][0]),...prizes.suits.map(name=>name+' suit')]
+    $('earned').hidden=!wins.length
+    if(wins.length){
+     $('earned').innerHTML='<small>Unlocked this flight</small><p>'+wins.join(' · ')+'</p><button id="claim">Open crew locker</button>'
+     event('claim',openLocker)
     }
     show('finish')
     radio.speak('Piper left the porch light on. Nova made it home. Your constellation is ready.')
@@ -410,7 +456,8 @@ function transmit(value=tune,input=mode,queued=false){
  }
 }
 function renderFleet(){
- $('fleet').innerHTML=fleet.map((s,i)=>'<span class="'+(i<run.ship?'safe':i===run.ship?'now':'')+'">'+(i<run.ship?'✓':'0'+(i+1))+' <b>'+s.name+'</b></span>').join('')
+ cast.pilot(Math.min(4,run.ship-(run.cooldown>0&&run.band===0?1:0)))
+ $('fleet').innerHTML=fleet.map((s,i)=>'<span class="'+(i<run.ship?'safe':i===run.ship?'now':'')+'"><img alt="" src="'+outfit(i,rewards.suit)+'">'+(i<run.ship?'✓':'0'+(i+1))+' <b>'+s.name+'</b></span>').join('')
 }
 function tick(ms){
  requestAnimationFrame(tick)
@@ -439,7 +486,13 @@ function tick(ms){
  if(puzzle&&valid&&audible&&!run.cooldown&&radio.station!==0)radio.speak(dialTarget<.4?'Low':dialTarget>.6?'High':'Center')
  if(valid&&!run.cooldown)radio.cue(dialTarget-tune,audible,ms/1000)
  const pilot=fleet[run.ship-(run.cooldown>0&&run.band===0?1:0)]
- if(previous!==mode+run.ship){renderFleet();previous=mode+run.ship}
+ if(run.storm){
+   const weather=run.weather
+   set('weather',run.cooldown?'Relay linked · stand by':weather.name+' · '+weather.hint)
+   if($('weather').dataset.sky!==weather.id)$('weather').dataset.sky=weather.id
+ }
+ const shown=mode+run.ship+pilot.name
+ if(previous!==shown){renderFleet();previous=shown}
  set('pilot',pilot.name);set('saved',run.ship+' / 5 HOME')
  set('callsign',pilot.call+(run.cooldown>0&&run.band===0?' · HOME ✓':' · '+pilot.task))
  $('fork').hidden=!run.choice||!!run.cooldown
@@ -458,7 +511,7 @@ function tick(ms){
  const canSpeak=mode==='SmartSpectra'&&gesture&&valid&&speechArmed&&!run.cooldown&&!queuedUntil
  $('feedback').classList.toggle('speak-now',canSpeak&&wide&&!expert)
  if(mode==='SmartSpectra')set('arming',!gesture?'Button transmit':!valid?(state==='calibrating'?'Calibrating':'Waiting for signal'):run.cooldown?'Stand by':queuedUntil?'Call queued':!speechFresh?'Face the camera':canSpeak?'Speech ready':'Pause speaking to arm')
- if(run.choice&&valid&&!run.cooldown)set('feedback',audible?(dialTarget<.5?'Transmit for Shield':'Transmit for Boost'):'Tune to either band')
+ if(run.choice&&valid&&!run.cooldown)set('feedback',audible?(dialTarget===.5?'Decoy · tune away':dialTarget<.5?'Transmit for Shield':'Transmit for Boost'):'Tune low or high')
  else if(queuedUntil)set('feedback','Call received · waiting for crossing · '+Math.ceil((queuedUntil-ms)/1000)+'s')
  else if(mode==='SmartSpectra'&&valid&&gesture&&!run.cooldown&&wide&&!expert)set('feedback',$('arming').textContent==='Speech ready'?'Say “bring them home” · '+(run.locks+1)+'/9':speechFresh?'Pause speaking to arm':'Waiting for a clear view of your mouth')
  else if(ms>=flashUntil)set('feedback',!valid?(state==='calibrating'?'Calibrating · '+Math.round($('readiness').value*100)+'%':'Signal paused'):run.cooldown?'Stand by':audible?(puzzle?'Check the code before sending':mode==='SmartSpectra'&&gesture?($('arming').textContent==='Speech ready'?'Say “relay” now':'Pause speaking to arm'):'Send now'):mode==='SmartSpectra'&&gesture?'Say “relay” on the centered ping':'Press Space on the centered ping')
@@ -482,12 +535,13 @@ function walkthrough(){
 }
 event('tour',walkthrough)
 if(hosted){
- set('launch','Play with one switch ↗')
+ set('launch','Play now ▶')
  event('launch',()=>begin('Single switch'))
  set('quick','Watch the 90-second demo →')
  event('quick',()=>location.assign('./film.html'))
  set('source-note','Browser edition · camera off')
- $('landing').querySelector('p').innerHTML='Five pilots lost in a solar storm. One radio left.<br>Press Space on the bright ping, or tune by hand.'
+ $('landing').querySelector('p').innerHTML='Five pilots lost in a solar storm.<br>Catch the bright ping and bring them home.'
 }
 if(location.hash==='#tour')walkthrough()
 if(location.hash==='#storm')startStorm()
+if(location.hash==='#daily')startStorm(true)

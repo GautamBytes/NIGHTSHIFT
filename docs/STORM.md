@@ -13,3 +13,25 @@ Every accepted link earns 100 points. Each earlier hit in the current chain adds
 Replay route repeats the starting puzzle so you can try the other path. Your new landing positions still shape Nova's frequencies. New storm draws a new puzzle.
 
 The browser stores just your highest completed Storm score under nightshift.storm.best.v2. Clearing site data removes it. If storage is unavailable you can still play. No score is uploaded.
+
+## Daily rescue
+
+Open Daily rescue or visit /#daily on the local server. Each UTC calendar date selects one Storm puzzle and weather forecast for everyone. The reset is at 05:30 in India. Replaying a flight keeps its date and starting puzzle, even across midnight. Open a fresh Daily rescue to get the next one. Your first two landing positions still determine Nova’s final signals.
+
+Daily and free-play Storm scores are separate. The browser keeps the most recent daily best, equipped suit and five badge flags in nightshift.locker.v1. These are local to this browser and site. Clear site data to remove them. If storage is unavailable, progress lasts for the current tab. Scores never leave the device.
+
+## Space weather
+
+Piper always starts in clear weather. Atlas and Lumi alternate between Ion echo (a decoy at 110 MHz) and Ice fog (20% narrower bands). Sol’s Solar pulse continuously changes band width while the signal is active. Nova may have clear skies or Ice fog. The radio and pilot clues announce the current conditions. Pausing or losing tracking freezes the pulse. Wide lock remains available.
+
+## Crew locker
+
+Finish a flight to earn mastery. Simulated breathing is practice only. Badges accumulate across flights.
+
+- Piper’s Pinpoint requires a landing within 0.5 MHz of the beacon.
+- Atlas’s Echo hunter requires a first-try rescue in Storm or Daily.
+- Lumi’s Mirror master requires both transmissions within 0.5 MHz.
+- Sol’s Code keeper requires both notes without a miss in Storm or Daily, even when Shield is active.
+- Nova’s Homecoming requires a midpoint hit within 0.5 MHz.
+
+Relay is the starter suit. Two badges unlock Lagoon. Finish a Daily rescue to earn Sunburst. Collect all five badges for Eclipse. Equip any unlocked suit in the locker to change all five pilots. Suits do not change scoring or hit windows.

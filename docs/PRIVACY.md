@@ -21,3 +21,5 @@ Run node --test tests/sensor.test.mjs. The suite imports the installed SDK, cons
 The flight recorder is in memory only. It uses the normalized tuner positions, relative times, control choices and outcomes to explain successful transmissions. It retains no camera or microphone recordings. Return home or close the page to discard it. Saving the star map does not save a separate log.
 
 Storm Run stores your highest completed score in this browser under `nightshift.storm.best.v2`. Clearing site data removes it. No scores are uploaded. The route and replay comparison are kept in memory.
+
+Daily rescue stores the latest daily date and high score, badge IDs and selected suit in nightshift.locker.v1 in browser storage. No camera or biometric values are stored in this profile. Clearing site data removes these rewards. No online leaderboard or account is required.
