@@ -16,7 +16,7 @@ The final panel reported 137 seconds of game time. Warmup and tracking pauses ar
 
 This was Chest motion mode. It uses a changing upper chest trace even when the breathing-rate verdict is uncertain. Speaking can itself move the chest. A separate strict Breath attempt rescued one pilot. Head steer brought home all five with a browser script pressing Transmit on target. Those are different tests.
 
-The demonstration includes an actual camera framing pause and an event replay from the earlier successful build. The replay uses logged states at rounded times. We did not record a continuous video of the five-ship live run. The original results screen predates the revised map and dialogue. The newer manual sequence illustrates the current ending.
+The revised film opens with a fictional AI-generated player and an illustrated tuning example. These shots explain the controls and are separate from the recorded evidence. The demonstration includes an actual camera framing pause and an event replay from the earlier successful build. The replay uses logged states at rounded times. We did not record a continuous video of the five-ship live run. The original results screen predates the revised map and dialogue. The newer manual sequence illustrates the current ending.
 
 ## Playing without a visual target
 
