@@ -1,0 +1,80 @@
+export const fleet=[
+ {name:'Piper',call:'Courier 07',task:'Acquire',bands:[.32]},
+ {name:'Atlas',call:'Tug 14',task:'Avoid the decoy',bands:[.71]},
+ {name:'Lumi',call:'Survey 03',task:'Mirror link',bands:[.23,.77]},
+ {name:'Sol',call:'Medic 11',task:'Echo code',bands:[.79,.37]},
+ {name:'Nova',call:'Transport 05',task:'Rendezvous',bands:[.24,.74,.48]}
+]
+export const frequency=x=>(100+20*x).toFixed(1)
+export const clamp=x=>Math.max(0,Math.min(1,x))
+export function mission(seed=1,replay=null){
+ const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const low=()=>.19+Math.round(random()*13)/100
+ const mirror=low(),echo=random()>.5
+ const route=[[low()],[1-low()],[mirror,1-mirror],echo?[.72,.29]:[.29,.72],replay?[...replay]:[.22,.79,.5]]
+ const m={ship:0,band:0,time:0,trail:[],rescues:[],cooldown:0,done:false,errors:0,lastCrossing:null,locks:0,grace:0,route,
+ get target(){return route[this.ship]?.[this.band]??.5},
+ get candidates(){
+   if(m.ship===1)return [1-m.target,m.target]
+   if(m.ship===2)return route[2]
+   if(m.ship===3)return route[3]
+   if(m.ship===4)return route[4]
+   return [m.target]
+ },
+ get pattern(){return route[this.ship]?.map(v=>v<.4?'low':v>.6?'high':'center')??[]},
+ get instruction(){
+ const seq=m.pattern
+ return [
+ 'Find the beacon. Transmit when the tone centers.',
+ 'Ignore the low decoy. Choose the higher carrier.',
+ m.band?'Reflect the first frequency across 110 MHz.':'Capture the low signal, then its mirror.',
+ m.band?'Now send the second note.':'Repeat the code in order: '+seq.join(', then ')+'.',
+ ['Nova is echoing Piper. Send the first rescue frequency.', 'Now send Atlas’s frequency.', 'Meet halfway between the two signals.'][m.band]
+ ][m.ship]
+ },
+ width(wide=false){
+  const max=wide?.143:.085
+  if(m.ship===0)return Math.min(max,.39-m.target)
+  if(m.ship===1)return Math.min(max,m.target-.61)
+  return m.ship===4?Math.min(max,(route[4][1]-route[4][0])*.235):max
+ },
+ inside(value,wide=false){return Math.abs(value-m.target)<=m.width(wide)},
+ step(value,dt,{valid=true,wide=false}={}){
+  if(m.done||!Number.isFinite(dt)||dt<=0||dt>.25){m.grace=0;return}
+  if(!valid||!Number.isFinite(value)){
+    m.grace=0
+    m.cooldown=Math.max(0,m.cooldown-dt)
+    return
+  }
+  m.time+=dt
+  if(m.cooldown>0){m.cooldown=Math.max(0,m.cooldown-dt);return m.cooldown===0?'resume':null}
+  if(m.trail.length<=m.time*8&&m.trail.length<2400)m.trail.push(Math.round(clamp(value)*80))
+  if(m.inside(value,wide))m.lastCrossing=value
+  m.grace=m.inside(value,wide)?(wide?.55:.24):Math.max(0,m.grace-dt)
+ },
+ send(value,{valid=true,wide=false,assisted=false}={}){
+  if(m.done||!valid||!Number.isFinite(value)||m.cooldown>0)return 'blocked'
+  if(!m.inside(value,wide)&&!(assisted&&m.grace>0)){
+   m.errors++
+   if(m.ship===3){m.locks-=m.band;m.band=0}
+   return 'miss'
+  }
+  const locked=m.inside(value,wide)?value:m.lastCrossing
+  if(!replay&&m.ship<2){
+   route[4][m.ship]=locked
+   route[4][2]=(route[4][0]+route[4][1])/2
+  }
+  m.grace=0;m.lastCrossing=null;m.locks++;m.band++
+  if(m.band<route[m.ship].length){m.cooldown=.85;return 'relay'}
+  m.rescues.push({locked,at:m.time,point:Math.max(0,m.trail.length-1)})
+  m.band=0;m.ship++;m.cooldown=4.6
+  if(m.ship===fleet.length){m.done=true;return 'home'}
+  return 'saved'
+ }}
+ return m
+}
+
+export function steer(current,reading,dt){
+ const limit=Math.min(.04,Math.max(0,dt)*1.25)
+ return current+Math.max(-limit,Math.min(limit,reading-current))
+}
